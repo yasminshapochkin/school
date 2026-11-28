@@ -14,6 +14,7 @@ class TestCode(unittest.TestCase):
     def test_IncorrectInput(self):   
         solution = Solution() 
         self.assertEqual(solution.scheduleCourse([[0,0]]), 0)
+        self.assertEqual(solution.scheduleCourse([[0, 2], [0, 5] , [0 ,20]]), 0)
         self.assertEqual(solution.scheduleCourse([]), 0)
         self.assertEqual(solution.scheduleCourse([[3, 2], [4, 3]]), 0)
 
