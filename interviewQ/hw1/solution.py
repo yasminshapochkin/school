@@ -11,19 +11,24 @@ class Solution:
         
 
     def builer(self, board: list[list[str]]) -> None:
-        self.size = 2
+        self.size = 3
         size = self.size*self.size
         total_numbers = size*size
         self.board = np.array([
-             [0,1,0,2],
-             [3,0,0,0],
-             [0,0,1,0],
-             [0,4,0,0]])
+             [5,3,0,0,7,0,0,0,0],
+             [6,0,0,1,9,5,0,0,0],
+             [0,9,8,0,0,0,0,6,0],
+             [8,0,0,0,6,0,0,0,3],
+             [4,0,0,8,0,3,0,0,1],
+             [7,0,0,0,2,0,0,0,6],
+             [0,6,0,0,0,0,2,8,0],
+             [0,0,0,4,1,0,0,0,5],
+             [0,0,0,0,0,0,0,7,9]])
         
         self.numbersRow = np.ones((size, size), dtype=int)
         self.numbersCol = np.ones((size, size), dtype=int)
         self.numbersChunk = np.ones((size, size), dtype=int)
-        self.board_available = np.ones((size, size), dtype=int)
+
 
         for i in range(size):
             for j in range(size):
@@ -32,9 +37,9 @@ class Solution:
                     self.numbersRow[i][current_num-1] = 0
                     self.numbersCol[j][current_num-1] = 0
                     self.numbersChunk[(i//self.size)*self.size + j//self.size][current_num-1] = 0
-                    self.board_available[i][j] = 0
+                    total_numbers -= 1
 
-        while np.sum(self.board_available) > 0:
+        while np.sum(total_numbers) > 0:
             for i in range(size):
                 for j in range(size):
                     current_num = self.board[i][j]
@@ -52,7 +57,7 @@ class Solution:
                             self.numbersCol[j][location] = 0
                             self.board[i][j] = location + 1
                             self.numbersChunk[(i//self.size)*self.size + j//self.size][location] = 0
-                            self.board_available[i][j] = 0
+                            total_numbers -= 1
 
     
         print(self.board)
