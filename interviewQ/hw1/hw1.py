@@ -40,7 +40,8 @@ def hw1():
                         numbersRow[i][k] = 0
                         numbersCol[j][k] = 0
                         board[i][j] = k + 1
-                        
+
+    
     print(board)
 
 
