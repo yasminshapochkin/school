@@ -50,8 +50,8 @@ class Solution:
             if count == 1:
                 # update board
                 self.board[i][j] = answer_value + 1
-                # update the matrixes
 
+                # update the matrixes
                 self.row_numbers[i][answer_value] = 0
                 self.col_numbers[j][answer_value] = 0   
                 self.sector_numbers[sector][answer_value] = 0
@@ -59,6 +59,7 @@ class Solution:
                 # update the empty cells
                 self.empty_cells[index] = self.empty_cells[length]
                 length -= 1
+                
             index -=1 
             if index < 0:
                 index = length    
