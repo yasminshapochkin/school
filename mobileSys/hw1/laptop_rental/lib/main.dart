@@ -14,9 +14,23 @@ class MyWidget extends StatefulWidget {
 }
 
 class _MyWidgetState extends State<MyWidget> {
+// class veriables :
   bool isBagChecked = false;
   bool isChargerChecked = false;
   int hours = 30;
+
+  final nameController = TextEditingController();
+  final computersController = TextEditingController();
+  final hoursController = TextEditingController();
+
+  @override
+  void dispose(){
+    nameController.dispose();
+    computersController.dispose();
+    hoursController.dispose();
+        super.dispose();
+
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +60,7 @@ class _MyWidgetState extends State<MyWidget> {
                     Expanded(
                       child: TextField(
                         decoration: const InputDecoration(
-                          labelText: 'מספר מחשבים',
+                          labelText: 'מספר מחשבים (1-5)',
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -55,7 +69,7 @@ class _MyWidgetState extends State<MyWidget> {
                     Expanded(
                       child: TextField(
                         decoration: const InputDecoration(
-                          labelText: 'מספר מחשבים',
+                          labelText: 'מספר שעות (1-8)',
                           border: OutlineInputBorder(),
                         ),
                       ),
@@ -98,12 +112,10 @@ class _MyWidgetState extends State<MyWidget> {
                           foregroundColor: Colors.white,
                         ),
                         onPressed: () {},
-                        child: Text(
-                          'חשב עלות',
-                        ),
+                        child: Text('חשב עלות'),
                       ),
                     ),
-                    const SizedBox(width: 20),
+                    const SizedBox(width: 30),
                     Expanded(
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
@@ -111,12 +123,10 @@ class _MyWidgetState extends State<MyWidget> {
                           foregroundColor: Colors.white,
                         ),
                         onPressed: () {},
-                        child: Text(
-                          'אישור',
-                        ),
+                        child: Text('אישור'),
                       ),
                     ),
-                    const SizedBox(width: 20),
+                    const SizedBox(width: 30),
                     Expanded(
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
@@ -124,9 +134,7 @@ class _MyWidgetState extends State<MyWidget> {
                           foregroundColor: Colors.white,
                         ),
                         onPressed: () {},
-                        child: Text(
-                          'השכרה חדשה',
-                        ),
+                        child: Text('השכרה חדשה'),
                       ),
                     ),
                   ],
