@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'rental_logic.dart';
 //import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -26,6 +26,12 @@ class _MyWidgetState extends State<MyWidget> {
   final computersController = TextEditingController();
   final hoursController = TextEditingController();
 
+  String? nameError;
+  String? computersError;
+  String? hoursError;
+
+  final logics = RentalLogic();
+
   @override
   void dispose() {
     nameController.dispose();
@@ -44,6 +50,7 @@ class _MyWidgetState extends State<MyWidget> {
             backgroundColor: Colors.indigoAccent,
             title: const Text('השכרת מחשבים ניידים'),
             titleTextStyle: const TextStyle(color: Colors.white),
+            
           ),
           body: Padding(
             padding: const EdgeInsets.all(20),
@@ -51,28 +58,53 @@ class _MyWidgetState extends State<MyWidget> {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 TextField(
-                  decoration: const InputDecoration(
+                  controller: nameController,
+                  onChanged: (value){
+                    setState(() {
+                      nameError = logics.nameInputValidation(value);
+                    });
+                  },
+                  decoration: InputDecoration(
                     labelText: 'שם מלא',
                     border: OutlineInputBorder(),
+                    errorText: nameError , 
                   ),
+                  
                 ),
                 const SizedBox(height: 20),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start, 
                   children: [
-                    Expanded(
+                    Expanded( // computers 
                       child: TextField(
-                        decoration: const InputDecoration(
+                        controller: computersController,
+                        keyboardType: TextInputType.number,
+                        onChanged: (value){
+                          setState(() {
+                            computersError = logics.computersInputValidation(value);
+                          });
+                        },
+                        decoration: InputDecoration(
                           labelText: 'מספר מחשבים (1-5)',
                           border: OutlineInputBorder(),
+                          errorText: computersError,
                         ),
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Expanded(
+                    Expanded( // hours
                       child: TextField(
-                        decoration: const InputDecoration(
+                        controller: hoursController,
+                        keyboardType: TextInputType.number,
+                                                onChanged: (value){
+                          setState(() {
+                            hoursError = logics.hoursInputValidation(value);
+                          });
+                        },
+                        decoration: InputDecoration(
                           labelText: 'מספר שעות (1-8)',
                           border: OutlineInputBorder(),
+                          errorText: hoursError,
                         ),
                       ),
                     ),

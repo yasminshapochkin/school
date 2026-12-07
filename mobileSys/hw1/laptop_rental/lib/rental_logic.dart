@@ -28,5 +28,34 @@ class RentalLogic {
     return 0;
   }
   
+  String? hoursInputValidation(String text){
+    final number = int.tryParse(text);
+    if(number == null ) return 'יש להזין מספר';
+    if(number > 8 || number < 1) return 'ניתן להשכיר בין שעה 1 לבין 8 שעות';
 
+    // all good 
+    return null;
+
+
+  }
+  String? computersInputValidation(String text){
+    final number = int.tryParse(text);
+    if(number == null ) return 'יש להזין מספר';
+    if(number > 5 || number < 1) return 'ניתן להשכיר 1 עד 5 מחשבים';
+
+    // all good 
+    return null;
+  }
+
+  String? nameInputValidation(String text){
+    final name = text.trim();
+     
+    if(name.isEmpty){return 'יש להזין שם מלא';}
+    //if(name.contains("+")){return 'יש להזין שם מלא';}
+
+    
+
+    // all good 
+    return null;
+  }
 }
