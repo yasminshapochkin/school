@@ -9,3 +9,24 @@
    // 15% more than 2 laptops 
     
 
+class RentalLogic {
+  int kLaptopPerHour = 1000;
+  int kChargerPerLaptop = 500;
+  int kBagPerLaptop = 800;
+
+  int calcPrice(){
+    return 0;
+
+  }
+
+  int calcDiscount(){
+    return 0;
+
+  }
+
+  int inputValidation(){
+    return 0;
+  }
+  
+
+}
