@@ -14,6 +14,10 @@ class MyWidget extends StatefulWidget {
 }
 
 class _MyWidgetState extends State<MyWidget> {
+  bool isBagChecked = false;
+  bool isChargerChecked = false;
+  int hours = 30;
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -53,6 +57,75 @@ class _MyWidgetState extends State<MyWidget> {
                         decoration: const InputDecoration(
                           labelText: 'מספר מחשבים',
                           border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                CheckboxListTile(
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('מטען נוסף (5 ש"ח למחשב)'),
+                  value: isChargerChecked,
+                  onChanged: (bool? value) {
+                    setState(() {
+                      isChargerChecked = value!;
+                    });
+                  },
+                ),
+                CheckboxListTile(
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('תיק נשיאה (8 ש"ח למחשב)'),
+                  value: isBagChecked,
+                  onChanged: (bool? value) {
+                    setState(() {
+                      isBagChecked = value!;
+                    });
+                  },
+                ),
+                Text(
+                  'מגבלה אישית: עד $hours שעות שימוש מצטברות (מחשבים × שעות)',
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.indigoAccent,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () {},
+                        child: Text(
+                          'חשב עלות',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.indigoAccent,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () {},
+                        child: Text(
+                          'אישור',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.indigoAccent,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () {},
+                        child: Text(
+                          'השכרה חדשה',
                         ),
                       ),
                     ),
