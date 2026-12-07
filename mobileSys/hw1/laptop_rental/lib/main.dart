@@ -14,22 +14,24 @@ class MyWidget extends StatefulWidget {
 }
 
 class _MyWidgetState extends State<MyWidget> {
-// class veriables :
+  // class veriables :
   bool isBagChecked = false;
   bool isChargerChecked = false;
   int hours = 30;
+  bool showOrderCard = false;
+// defenitly will need to be changed!!!!!!!!!!!!!!!!
+  final List<String> orders = []; 
 
   final nameController = TextEditingController();
   final computersController = TextEditingController();
   final hoursController = TextEditingController();
 
   @override
-  void dispose(){
+  void dispose() {
     nameController.dispose();
     computersController.dispose();
     hoursController.dispose();
-        super.dispose();
-
+    super.dispose();
   }
 
   @override
@@ -111,7 +113,11 @@ class _MyWidgetState extends State<MyWidget> {
                           backgroundColor: Colors.indigoAccent,
                           foregroundColor: Colors.white,
                         ),
-                        onPressed: () {},
+                        onPressed: () {
+                          setState(() {
+                            showOrderCard = true;
+                          });
+                        },
                         child: Text('חשב עלות'),
                       ),
                     ),
@@ -133,11 +139,33 @@ class _MyWidgetState extends State<MyWidget> {
                           backgroundColor: Colors.indigoAccent,
                           foregroundColor: Colors.white,
                         ),
-                        onPressed: () {},
+                        onPressed: () {
+                          setState(() {
+                            showOrderCard = false;
+                          });
+                        },
                         child: Text('השכרה חדשה'),
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 20),
+                Visibility(
+                  visible: showOrderCard,
+                  child: ListView.builder(
+                    shrinkWrap: true, // גובה לפי התוכן
+                    physics: const NeverScrollableScrollPhysics(), // הגלילה של המסך החיצוני
+                    itemCount: 4,
+                    itemBuilder: (_, index) {
+                      return Card(
+                        color: Colors.amberAccent,
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Text('mew $index'),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
