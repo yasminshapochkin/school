@@ -2,9 +2,6 @@ import numpy as np
 
 class Solution:
 
-    #dry variables
-    full_len = 9
-    sector_len = 3
 
     """
     matrixes: [index1][index2]
@@ -16,23 +13,28 @@ class Solution:
 
     """
     
-    row_numbers = np.ones((full_len , full_len), dtype=int)
-    col_numbers = np.ones((full_len , full_len), dtype=int)
-    sector_numbers = np.ones((full_len , full_len), dtype=int)
-    board = np.zeros((full_len , full_len), dtype=int)
-
-    #array that holds what cells are not filed yet 
-    empty_cells = []
-
 
     """
         the function that folves the sudoku
     """
     def solveSudoku(self , board:list[list[str]]) -> None:
 
+        self.full_len = 9
+        self.sector_len = 3
+
+        self.row_numbers = np.ones((self.full_len , self.full_len), dtype=int)
+        self.col_numbers = np.ones((self.full_len , self.full_len), dtype=int)
+        self.sector_numbers = np.ones((self.full_len , self.full_len), dtype=int)
+        self.board = np.zeros((self.full_len , self.full_len), dtype=int)
+
+        #array that holds what cells are not filed yet 
+        self.empty_cells = []
+
+
         self.builder(board)
         length = len(self.empty_cells) -1 
         index = length
+        progress = False
 
         while length >= 0:
             #take the index from the end 
@@ -48,28 +50,36 @@ class Solution:
                     count += 1
 
             if count == 1:
-                # update board
-                self.board[i][j] = answer_value + 1
 
-                # update the matrixes
-                self.row_numbers[i][answer_value] = 0
-                self.col_numbers[j][answer_value] = 0   
-                self.sector_numbers[sector][answer_value] = 0
-
-                # update the empty cells
-                self.empty_cells[index] = self.empty_cells[length]
+                self.updater( i , j ,answer_value , sector , index , length)
                 length -= 1
-                
+                progress = True
+
             index -=1 
             if index < 0:
-                index = length    
-
+                if progress == False : 
+                    self.updater( i , j ,answer_value , sector , index+1 , length)
+                    length -= 1
+                index = length 
+                progress = False
+ 
     
         print(self.board)    
 
             
 
         return None
+    def updater(self , i , j ,answer_value , sector , index , length):
+        # update board
+        self.board[i][j] = answer_value + 1
+
+        # update the matrixes
+        self.row_numbers[i][answer_value] = 0
+        self.col_numbers[j][answer_value] = 0   
+        self.sector_numbers[sector][answer_value] = 0
+
+        # update the empty cells
+        self.empty_cells[index] = self.empty_cells[length]
 
     """
         function that build the database for calculatinע and solving the problem
@@ -97,13 +107,7 @@ class Solution:
                     self.empty_cells.append((i,j))
 
             
-    """
-        function the makes sure the board is valid 
-        1 - every thing is valid
-        0 - something is invalid
-    """
-    def checker(self)-> int:
-        return 1
+
 
     def getSectorNumber(self , i:int , j:int) -> int:
         return ((i//self.sector_len)*self.sector_len + j//self.sector_len)
@@ -118,8 +122,8 @@ if __name__ == '__main__':
              ["4",".",".","8",".","3",".",".","1"],
              ["7",".",".",".","2",".",".",".","6"],
              [".","6",".",".",".",".","2","8","."],
-             [".",".",".","4","1","9",".",".","5"],
-             [".",".",".",".","8",".",".","7","9"]]
+             [".",".",".","4","1",".",".",".","5"],
+             [".",".",".",".","8",".",".",".","9"]]
     
     solution.solveSudoku(board)   
 
