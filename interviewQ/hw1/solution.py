@@ -41,7 +41,10 @@ class Solution:
             i,j = self.empty_cells[index]
             sector = self.getSectorNumber(i,j)
 
-            temp_union = self.row_numbers[i] + self.col_numbers[j] +self.sector_numbers[sector]
+            #checking to see if there is a one number option for this preticiular cell
+            temp_union = self.row_numbers[i] + self.col_numbers[j] + self.sector_numbers[sector]
+            if i == 7 and j == 1 :
+                print(temp_union)
             answer_value = -1 
             count = 0
             for k in range (0,self.full_len):
@@ -50,33 +53,34 @@ class Solution:
                     count += 1
 
             if count == 1:
-
-                self.updater( i , j ,answer_value , sector , index , length)
+                self.place( i , j ,answer_value , sector , index , length)
                 length -= 1
                 progress = True
 
             index -=1 
             if index < 0:
                 if progress == False : 
-                    self.updater( i , j ,answer_value , sector , index+1 , length)
+                    print("i guessed!!")
+                   # print(self.board) 
+                    self.place( i , j ,answer_value , sector , index+1 , length)
+                    #print(self.board) 
                     length -= 1
+                    
                 index = length 
                 progress = False
  
-    
+        
         print(self.board)    
 
             
-
-        return None
-    def updater(self , i , j ,answer_value , sector , index , length):
+    def place(self , i , j ,answer_value , sector , index , length):
         # update board
         self.board[i][j] = answer_value + 1
 
         # update the matrixes
-        self.row_numbers[i][answer_value] = 0
-        self.col_numbers[j][answer_value] = 0   
-        self.sector_numbers[sector][answer_value] = 0
+        self.row_numbers[i][answer_value] -= 1
+        self.col_numbers[j][answer_value] -= 1  
+        self.sector_numbers[sector][answer_value] -= 1
 
         # update the empty cells
         self.empty_cells[index] = self.empty_cells[length]
@@ -98,16 +102,17 @@ class Solution:
                 
                 if current_num != 0 :
                     # cell contains a number -> update the matrixes
-                    self.row_numbers[i][current_num-1] = 0
-                    self.col_numbers[j][current_num -1 ] = 0 
+                    self.row_numbers[i][current_num-1] -= 1
+                    self.col_numbers[j][current_num -1 ] -= 1 
                     sector = self.getSectorNumber(i,j)
-                    self.sector_numbers[sector][current_num -1] =0
+                    self.sector_numbers[sector][current_num -1] -= 1
                 else:
                     # else -> update the empty cells array 
                     self.empty_cells.append((i,j))
 
             
-
+    def validate():
+        return 0 
 
     def getSectorNumber(self , i:int , j:int) -> int:
         return ((i//self.sector_len)*self.sector_len + j//self.sector_len)
@@ -116,14 +121,14 @@ if __name__ == '__main__':
     
     solution = Solution()
     board = [["5","3",".",".","7",".",".",".","."],
-             ["6",".",".","1","9","5",".",".","."],
+             ["6",".",".",".","9","5",".",".","."],
              [".","9","8",".",".",".",".","6","."],
              ["8",".",".",".","6",".",".",".","3"],
-             ["4",".",".","8",".","3",".",".","1"],
+             ["4",".",".","8",".","3",".",".","."],
              ["7",".",".",".","2",".",".",".","6"],
              [".","6",".",".",".",".","2","8","."],
-             [".",".",".","4","1",".",".",".","5"],
-             [".",".",".",".","8",".",".",".","9"]]
+             [".",".",".","4",".",".",".",".","5"],
+             [".",".",".",".","8",".",".","7","9"]]
     
     solution.solveSudoku(board)   
 
