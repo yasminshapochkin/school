@@ -1,4 +1,5 @@
-class Solution:
+import unittest
+class Solution(unittest.TestCase):
     def isMatch(self, s: str, p: str) -> bool:
         dic ={}
         dic[(-1,-1)]=True #base- empty string and pattern
@@ -26,3 +27,48 @@ class Solution:
         
         return dic[(len(s)-1,len(p)-1)]
                     
+
+    def testEqual(self):
+            self.assertEqual(self.isMatch("abc","abc"),True)
+            self.assertEqual(self.isMatch("abc","abd"),False)
+            self.assertEqual(self.isMatch("aa","a"),False)
+            self.assertEqual(self.isMatch("a","a"),True)
+        
+    def testQuestion(self):
+            solution=Solution()
+            self.assertEqual(self.isMatch("abc","a?c"),True)
+            self.assertEqual(self.isMatch("abc","???"),True)
+            self.assertEqual(self.isMatch("abc","??"),False)
+            self.assertEqual(self.isMatch("abc","a?d"),False)
+    
+    def testStar(self):
+                solution=Solution()
+                self.assertEqual(self.isMatch("abc","abc*"),True)
+                self.assertEqual(self.isMatch("abc","a*c"),True)
+                self.assertEqual(self.isMatch("abcd","a*d"),True)
+                self.assertEqual(self.isMatch("abc","*"),True)
+                self.assertEqual(self.isMatch("abc","*bc"),True)
+                self.assertEqual(self.isMatch("abc","*d"),False)
+                self.assertEqual(self.isMatch("abc","**"),True)
+                
+    def testComb(self):
+                    solution=Solution()
+                    self.assertEqual(self.isMatch("abcd","a?*d"),True)
+                    self.assertEqual(self.isMatch("abcde","*a*e"),True)
+                    self.assertEqual(self.isMatch("abc","a*b?c"),False)
+                    self.assertEqual(self.isMatch("abcd","?*?**?*"),True)
+                    self.assertEqual(self.isMatch("abc","*?*??*?"),False)
+       
+    def testEmpty(self):
+                        solution=Solution()
+                        self.assertEqual(self.isMatch("",""),True)
+                        self.assertEqual(self.isMatch("","*"),True)
+                        self.assertEqual(self.isMatch("","?"),False)
+                        self.assertEqual(self.isMatch("","****"),True)
+                        self.assertEqual(self.isMatch("","*a?"),False)
+                        self.assertEqual(self.isMatch("","???"),False)
+                        self.assertEqual(self.isMatch("abc",""),False)
+        
+if __name__ == '__main__':
+        unittest.main()
+        
