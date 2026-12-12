@@ -176,6 +176,7 @@ void newRental(){
                   onChanged: (bool? value) {
                     setState(() {
                       isChargerChecked = value!;
+                      clearCalc();
                     });
                   },
                 ),
@@ -187,6 +188,7 @@ void newRental(){
                   onChanged: (bool? value) {
                     setState(() {
                       isBagChecked = value!;
+                      clearCalc();
                     });
                   },
                 ),
@@ -231,6 +233,20 @@ void newRental(){
                   ],
                 ),
                 const SizedBox(height: 20),
+                if (calculationError case final message?)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      message,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+
+                  ),
                 Visibility(
                   visible: showOrderCard,
                   child: ListView.builder(

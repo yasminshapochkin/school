@@ -20,7 +20,7 @@ class RentalLogic {
   int kBagPerLaptop = 800;
   int maxHours = 30;
 
-
+  
 
 
 
