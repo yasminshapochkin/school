@@ -26,6 +26,8 @@ class _MyWidgetState extends State<MyWidget> {
   final computersController = TextEditingController();
   final hoursController = TextEditingController();
 
+  String? calculationError;
+  int? totalAgorot;
   String? nameError;
   String? computersError;
   String? hoursError;
@@ -39,6 +41,58 @@ class _MyWidgetState extends State<MyWidget> {
     hoursController.dispose();
     super.dispose();
   }
+
+  void calculate(){
+    final name = logics.nameInputValidation(nameController.text);
+    final computers = logics.computersInputValidation(computersController.text);
+    final hours = logics.hoursInputValidation(hoursController.text);
+
+    final firstError= name ?? computers ?? hours;
+
+
+    String? error = firstError;
+    int? price;
+
+    if (firstError==null){
+      final res= logics.calcPrice(computersController.text, hoursController.text, isChargerChecked, isBagChecked);
+
+      price = int.tryParse(res ?? '');
+      if(price == null){
+        error= res ?? 'לא ניתן לחשב את עלות ההשכרה';
+
+      }
+    }
+    setState(() {
+      nameError=name;
+      computersError = computers;
+      hoursError = hours;
+      calculationError = error;
+      totalAgorot = price;
+      showOrderCard = price != null;
+    });
+  }
+
+  void clearCalc(){
+    showOrderCard = false;
+    totalAgorot=null;
+    calculationError=null;
+  }
+
+void newRental(){
+  setState(() {
+    nameController.clear();
+    computersController.clear();
+    hoursController.clear();
+
+    isBagChecked=false;
+    isChargerChecked=false;
+
+    nameError=null;
+    computersError=null;
+    hoursError=null;
+    clearCalc();
+  });
+}
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +115,7 @@ class _MyWidgetState extends State<MyWidget> {
                   controller: nameController,
                   onChanged: (value){
                     setState(() {
+                      clearCalc();
                       nameError = logics.nameInputValidation(value);
                     });
                   },
@@ -81,6 +136,7 @@ class _MyWidgetState extends State<MyWidget> {
                         keyboardType: TextInputType.number,
                         onChanged: (value){
                           setState(() {
+                            clearCalc();
                             computersError = logics.computersInputValidation(value);
                           });
                         },
@@ -98,6 +154,7 @@ class _MyWidgetState extends State<MyWidget> {
                         keyboardType: TextInputType.number,
                                                 onChanged: (value){
                           setState(() {
+                            clearCalc();
                             hoursError = logics.hoursInputValidation(value);
                           });
                         },
@@ -134,7 +191,7 @@ class _MyWidgetState extends State<MyWidget> {
                   },
                 ),
                 Text(
-                  'מגבלה אישית: עד $hours שעות שימוש מצטברות (מחשבים × שעות)',
+                  'מגבלה אישית: עד ${logics.maxHours} שעות שימוש מצטברות (מחשבים × שעות)',
                 ),
                 const SizedBox(height: 20),
                 Row(
@@ -145,11 +202,7 @@ class _MyWidgetState extends State<MyWidget> {
                           backgroundColor: Colors.indigoAccent,
                           foregroundColor: Colors.white,
                         ),
-                        onPressed: () {
-                          setState(() {
-                            showOrderCard = true;
-                          });
-                        },
+                        onPressed: calculate,
                         child: Text('חשב עלות'),
                       ),
                     ),
@@ -160,8 +213,8 @@ class _MyWidgetState extends State<MyWidget> {
                           backgroundColor: Colors.indigoAccent,
                           foregroundColor: Colors.white,
                         ),
-                        onPressed: () {},
-                        child: Text('אישור'),
+                        onPressed:(){},
+                        child: Text('אישור השכרה'),
                       ),
                     ),
                     const SizedBox(width: 30),
@@ -171,11 +224,7 @@ class _MyWidgetState extends State<MyWidget> {
                           backgroundColor: Colors.indigoAccent,
                           foregroundColor: Colors.white,
                         ),
-                        onPressed: () {
-                          setState(() {
-                            showOrderCard = false;
-                          });
-                        },
+                        onPressed:newRental,
                         child: Text('השכרה חדשה'),
                       ),
                     ),
