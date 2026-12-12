@@ -17,8 +17,6 @@ class _MyWidgetState extends State<MyWidget> {
   // class veriables :
   bool isBagChecked = false;
   bool isChargerChecked = false;
-  int hours = 30;
-  bool showOrderCard = false;
 // defenitly will need to be changed!!!!!!!!!!!!!!!!
   final List<String> orders = []; 
 
@@ -27,12 +25,12 @@ class _MyWidgetState extends State<MyWidget> {
   final hoursController = TextEditingController();
 
   String? calculationError;
-  int? totalAgorot;
   String? nameError;
   String? computersError;
   String? hoursError;
 
   final logics = RentalLogic();
+  Rental? currentRental;
 
   @override
   void dispose() {
@@ -48,7 +46,7 @@ class _MyWidgetState extends State<MyWidget> {
     final hours = logics.hoursInputValidation(hoursController.text);
 
     final firstError= name ?? computers ?? hours;
-
+    Rental? rental;
 
     String? error = firstError;
     int? price;
@@ -56,25 +54,20 @@ class _MyWidgetState extends State<MyWidget> {
     if (firstError==null){
       final res= logics.calcPrice(computersController.text, hoursController.text, isChargerChecked, isBagChecked);
 
-      price = int.tryParse(res ?? '');
-      if(price == null){
-        error= res ?? 'לא ניתן לחשב את עלות ההשכרה';
-
-      }
+      rental=res.rental;
+      error= res.string;
     }
     setState(() {
       nameError=name;
       computersError = computers;
       hoursError = hours;
       calculationError = error;
-      totalAgorot = price;
-      showOrderCard = price != null;
+      currentRental=rental;
     });
   }
 
   void clearCalc(){
-    showOrderCard = false;
-    totalAgorot=null;
+    currentRental=null;
     calculationError=null;
   }
 
@@ -92,6 +85,27 @@ void newRental(){
     hoursError=null;
     clearCalc();
   });
+}
+Widget buildPriceCard(Rental rental){
+  Widget priceRow(String label,int agorot){
+    final amount=(agorot/100).toStringAsFixed(2);
+    return ListTile(
+      title: Text(label),
+      trailing: Text('$amount ₪',textDirection: TextDirection.ltr,),
+    );
+  }
+
+  return Card(
+    child: Column(
+      children: [
+        priceRow('השכרת מחשבים לפני הנחה',rental.laptopSum),
+        priceRow('ציוד נלווה', rental.acsPrice),
+        priceRow('סכום ההנחה', rental.dicount),
+        const Divider(height:1),
+        priceRow('מחיר סופי לתשלום', rental.total)
+      ],
+    ),
+  );
 }
 
   @override
@@ -193,7 +207,7 @@ void newRental(){
                   },
                 ),
                 Text(
-                  'מגבלה אישית: עד ${logics.maxHours} שעות שימוש מצטברות (מחשבים × שעות)',
+                  'מגבלה אישית: עד ${RentalLogic.personalLimit} שעות שימוש מצטברות (מחשבים × שעות)',
                 ),
                 const SizedBox(height: 20),
                 Row(
@@ -247,7 +261,7 @@ void newRental(){
                     ),
 
                   ),
-                Visibility(
+                /*Visibility(
                   visible: showOrderCard,
                   child: ListView.builder(
                     shrinkWrap: true, // גובה לפי התוכן
@@ -258,12 +272,15 @@ void newRental(){
                         color: Colors.amberAccent,
                         child: Padding(
                           padding: const EdgeInsets.all(12),
-                          child: Text('mew $index'),
+                          child: if(currentRental case final rental?)
+                                    buildPricecard(rental),
                         ),
                       );
                     },
                   ),
-                ),
+                ),*/
+                if (currentRental case final rental?)
+                    buildPriceCard(rental),
               ],
             ),
           ),

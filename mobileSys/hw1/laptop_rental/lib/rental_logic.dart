@@ -11,40 +11,45 @@
 
 
 
-
-
+typedef Rental=({
+    int numComp,
+    bool bags,
+    bool chargers,
+    int laptopSum,
+    int acsPrice,
+    int dicount,
+    int total,
+  });
 
 class RentalLogic {
-  int kLaptopPerHour = 1000;
-  int kChargerPerLaptop = 500;
-  int kBagPerLaptop = 800;
-  int maxHours = 30;
+  static const int kLaptopPerHour = 1000;
+  static const int kChargerPerLaptop = 500;
+  static const int kBagPerLaptop = 800;
+  static const int personalLimit = 23; /// both id's ends with 3
 
   
 
-
-
 ////!@11111 
 
-  String calcPrice(String sComputers , String sHours, bool chargers , bool bags ){
+  ({Rental? rental, String? string}) calcPrice(String sComputers , String sHours, bool chargers , bool bags ){
     
     //check if inputs are valid
     String? compValid = computersInputValidation(sComputers);
     String? hourValid=hoursInputValidation(sHours);
     if (compValid != null) {
-      return compValid;
+      return (rental:null,string:compValid);
     }
     if (hourValid != null) {
-      return hourValid;
+      return (rental:null,string: hourValid);
     }
 
     // send to be validated for the max hopusr
-    int computers = int.parse(sComputers);
-    int hours = int.parse(sHours);
+    int computers = int.parse(sComputers.trim());
+    int hours = int.parse(sHours.trim());
     
     //if(ans == false){return 'חריגה בשעות שימוש מצטברות';}
     int totalHours = computers*hours ; 
-    if (totalHours > maxHours){return 'חריגה בשעות שימוש מצטברות';}
+    if (totalHours > personalLimit){(rental:null ,string: 'חריגה בשעות שימוש מצטברות');}
 
     int discount  = calcDiscount(computers, hours);
     int additionalPrice = 0;
@@ -53,8 +58,9 @@ class RentalLogic {
 
     int price =( kLaptopPerHour*hours*computers - hours*computers*discount) + additionalPrice ;
 
-    return price.toString();
+    final Rental rental=(numComp: computers, bags: bags, chargers: chargers,laptopSum:kLaptopPerHour*hours*computers,acsPrice:additionalPrice  , dicount: discount * totalHours, total: price);
 
+    return (rental:rental,string: null);
   }
 
   int calcDiscount(int computers, int hours ){
@@ -64,15 +70,24 @@ class RentalLogic {
     return discount;
   }
 
+  
   /*
   bool inputValidation(int computers, int hours ){
     return true;
   }
   */
+  
+  
+  int? parseWhole(String text){
+    final trimmed = text.trim();
+    final digitsOnly= RegExp(r'^[0-9]+$');
+    if(! digitsOnly.hasMatch(trimmed)) return null;
+    return int.tryParse(trimmed);
+  }
 
   String? hoursInputValidation(String text){
 
-    final number = int.tryParse(text);
+    final number = parseWhole(text);
     if(number == null ) return 'מספר השעות חייב להיות מספר שלם';
     if(number > 8 || number < 1) return 'מספר השעות חייב להיות בין 1 ל-8';
 
@@ -83,7 +98,7 @@ class RentalLogic {
   }
   String? computersInputValidation(String text){
 
-    final number = int.tryParse(text);
+    final number = parseWhole(text);
     if(number == null ) return 'מספר המחשבים חייב להיות מספר שלם';
     if(number > 5 || number < 1) return 'מספר המחשבים חייב להיות בין 1 ל-5';
 
