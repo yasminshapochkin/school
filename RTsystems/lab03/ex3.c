@@ -36,7 +36,7 @@ void taskOne(void)
     {
         semTake(semCounting, WAIT_FOREVER); /* wait indefinitely for semaphore */
 
-        printf("I am taskOne and global = %d......................\n", + +global);
+        printf("I am taskOne and global = %d......................\n", ++global);
         semGive(semCounting); /* give up semaphore */
     }
 }
@@ -45,7 +45,7 @@ void taskTwo(void)
 {
     int i;
     semGive(semCounting); /* Note 2: give up semaphore(a scheduling fix) */
-    / for (i = 0; i < ITER; i++)
+    for (i = 0; i < ITER; i++)
     {
         semTake(semCounting, WAIT_FOREVER); /* wait indefinitely for semaphore */
         printf("I am taskTwo and global = %d----------------------\n", --global);
