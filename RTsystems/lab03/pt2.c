@@ -34,9 +34,9 @@ void AllTasks()
                          15, 0, 0, 0, 0, 0, 0, 0, 0);
    taskIdTwo = taskSpawn("t2", 105, 0x100, STACK_SIZE, (FUNCPTR)increase, 5,
                          15, 0, 0, 0, 0, 0, 0, 0, 0);
-   taskIdThree = taskSpawn("t2", 102, 0x100, STACK_SIZE, (FUNCPTR)task3, 0, 0,
+   taskIdThree = taskSpawn("t3", 102, 0x100, STACK_SIZE, (FUNCPTR)task3, 0, 0,
                            0, 0, 0, 0, 0, 0, 0, 0);
-   taskIdFour = taskSpawn("t2", 101, 0x100, STACK_SIZE, (FUNCPTR)task4, 0, 0,
+   taskIdFour = taskSpawn("t4", 101, 0x100, STACK_SIZE, (FUNCPTR)task4, 0, 0,
                           0, 0, 0, 0, 0, 0, 0, 0);
 }
 
