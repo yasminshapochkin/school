@@ -1,0 +1,52 @@
+#include "philosopher.h"
+#include "vxWorks.h"
+#include "taskLib.h"
+#include "semLib.h"
+#include "stdio.h"
+
+int globalCounter = 0;
+SEM_ID semB;
+SEM_ID Forks[NUM_OF_PHILS];
+
+void PhilEntryPoint(int num)
+{
+    int t;
+    int gotTwoForks = 0;
+    for (t = 0; t <= ITER; t++)
+    {
+        taskDelay(THINK);
+
+        semTake(Forks[num], WAIT_FOREVER);
+        semTake(Forks[(num + 1) % NUM_OF_PHILS], WAIT_FOREVER);
+
+        gotTwoForks++;
+        semTake(semB, WAIT_FOREVER);
+        globalCounter++;
+        displayPhilosophers(globalCounter);
+        semGive(semB);
+        taskDelay(EAT);
+
+        semTake(semB, WAIT_FOREVER);
+        semGive(Forks[num]);
+        globalCounter--;
+        displayPhilosophers(globalCounter);
+        semGive(semB);
+        semGive(Forks[(num + 1) % NUM_OF_PHILS]);
+    }
+}
+
+void PhilInit(void)
+{
+    semB = semBCreate(SEM_Q_FIFO, SEM_FULL);
+    int i;
+    for (i = 0; i < NUM_OF_PHILS; i++)
+    {
+        Forks[i] = semBCreate(SEM_Q_FIFO, SEM_FULL);
+        int task = taskSpawn("t", PRIO_PHILS, 0x100, STACK_SIZE, (FUNCPTR)PhilEntryPoint, i, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    }
+}
+
+void displayPhilosophers(int num)
+{
+    printf("currently eating: %d\n", num);
+}
