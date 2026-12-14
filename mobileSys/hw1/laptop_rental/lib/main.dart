@@ -163,9 +163,9 @@ Widget buildPriceCard(Rental rental){
         textDirection: TextDirection.rtl,
         child: Scaffold(
           appBar: AppBar(
-            backgroundColor: Colors.indigoAccent,
+            backgroundColor: Colors.lightBlueAccent,
             title: const Text('השכרת מחשבים ניידים'),
-            titleTextStyle: const TextStyle(color: Colors.white),
+            titleTextStyle: const TextStyle(color: Colors.black),
             
           ),
           body: Padding(
