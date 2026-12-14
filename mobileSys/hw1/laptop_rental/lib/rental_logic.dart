@@ -17,7 +17,7 @@ typedef Rental=({
     bool chargers,
     int laptopSum,
     int acsPrice,
-    int dicount,
+    int discount,
     int total,
   });
 
@@ -31,16 +31,16 @@ class RentalLogic {
 
 ////!@11111 
 
-  ({Rental? rental, String? string}) calcPrice(String sComputers , String sHours, bool chargers , bool bags ){
+  ({Rental? rental, String? error}) calcPrice(String sComputers , String sHours, bool chargers , bool bags ){
     
     //check if inputs are valid
     String? compValid = computersInputValidation(sComputers);
     String? hourValid=hoursInputValidation(sHours);
     if (compValid != null) {
-      return (rental:null,string:compValid);
+      return (rental:null,error:compValid);
     }
     if (hourValid != null) {
-      return (rental:null,string: hourValid);
+      return (rental:null,error: hourValid);
     }
 
     // send to be validated for the max hopusr
@@ -49,7 +49,7 @@ class RentalLogic {
     
     //if(ans == false){return 'חריגה בשעות שימוש מצטברות';}
     int totalHours = computers*hours ; 
-    if (totalHours > personalLimit){(rental:null ,string: 'חריגה בשעות שימוש מצטברות');}
+    if (totalHours > personalLimit){return (rental:null ,error: 'חריגה בשעות שימוש מצטברות');}
 
     int discount  = calcDiscount(computers, hours);
     int additionalPrice = 0;
@@ -58,9 +58,9 @@ class RentalLogic {
 
     int price =( kLaptopPerHour*hours*computers - hours*computers*discount) + additionalPrice ;
 
-    final Rental rental=(numComp: computers, bags: bags, chargers: chargers,laptopSum:kLaptopPerHour*hours*computers,acsPrice:additionalPrice  , dicount: discount * totalHours, total: price);
+    final Rental rental=(numComp: computers, bags: bags, chargers: chargers,laptopSum:kLaptopPerHour*hours*computers,acsPrice:additionalPrice  , discount: discount * totalHours, total: price);
 
-    return (rental:rental,string: null);
+    return (rental:rental,error: null);
   }
 
   int calcDiscount(int computers, int hours ){

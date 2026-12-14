@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:developer' as dev;
 import 'rental_logic.dart';
 //import 'package:material_ui/material_ui.dart';
 
@@ -31,7 +32,9 @@ class _MyWidgetState extends State<MyWidget> {
 
   final logics = RentalLogic();
   Rental? currentRental;
+  bool isConfirmed=false;
 
+  final messengerKey=GlobalKey<ScaffoldMessengerState>();
   @override
   void dispose() {
     nameController.dispose();
@@ -49,13 +52,12 @@ class _MyWidgetState extends State<MyWidget> {
     Rental? rental;
 
     String? error = firstError;
-    int? price;
 
     if (firstError==null){
       final res= logics.calcPrice(computersController.text, hoursController.text, isChargerChecked, isBagChecked);
 
       rental=res.rental;
-      error= res.string;
+      error= res.error;
     }
     setState(() {
       nameError=name;
@@ -79,13 +81,58 @@ void newRental(){
 
     isBagChecked=false;
     isChargerChecked=false;
-
+    
+    isConfirmed=false;
     nameError=null;
     computersError=null;
     hoursError=null;
+    messengerKey.currentState?.clearSnackBars();
     clearCalc();
   });
 }
+void confirmRental() {
+  if (isConfirmed) {
+    setState(() {
+      calculationError = 'ההשכרה כבר אושרה. יש להתחיל השכרה חדשה.';
+    });
+    return;
+  }
+
+  final rental = currentRental;
+  if (rental == null) {
+    setState(() {
+      calculationError = 'יש לחשב עלות לפני אישור ההשכרה.';
+    });
+    return;
+  }
+
+  setState(() {
+    isConfirmed = true;
+    calculationError = null;
+  });
+
+  messengerKey.currentState?.showSnackBar(
+    const SnackBar(content: Text('ההשכרה אושרה')),
+  );
+
+  String money(int agorot) => (agorot / 100).toStringAsFixed(2);
+
+  final hours = int.parse(hoursController.text.trim());
+  final percent = logics.calcDiscount(rental.numComp, hours) * 100 ~/
+      RentalLogic.kLaptopPerHour;
+
+  dev.log(
+    'confirmed: name=${nameController.text.trim()}, '
+    'computers=${rental.numComp}, hours=$hours, '
+    'charger=${rental.chargers}, bag=${rental.bags}, '
+    'before=${money(rental.laptopSum)}, '
+    'accessories=${money(rental.acsPrice)}, '
+    'discount=${money(rental.discount)} ($percent%), '
+    'total=${money(rental.total)}',
+    name: 'Rental',
+  );
+}
+
 Widget buildPriceCard(Rental rental){
   Widget priceRow(String label,int agorot){
     final amount=(agorot/100).toStringAsFixed(2);
@@ -100,7 +147,7 @@ Widget buildPriceCard(Rental rental){
       children: [
         priceRow('השכרת מחשבים לפני הנחה',rental.laptopSum),
         priceRow('ציוד נלווה', rental.acsPrice),
-        priceRow('סכום ההנחה', rental.dicount),
+        priceRow('סכום ההנחה', rental.discount),
         const Divider(height:1),
         priceRow('מחיר סופי לתשלום', rental.total)
       ],
@@ -111,6 +158,7 @@ Widget buildPriceCard(Rental rental){
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      scaffoldMessengerKey: messengerKey,
       home: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
@@ -229,7 +277,7 @@ Widget buildPriceCard(Rental rental){
                           backgroundColor: Colors.indigoAccent,
                           foregroundColor: Colors.white,
                         ),
-                        onPressed:(){},
+                        onPressed:confirmRental,
                         child: Text('אישור השכרה'),
                       ),
                     ),
