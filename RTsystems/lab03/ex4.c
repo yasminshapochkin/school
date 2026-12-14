@@ -32,7 +32,7 @@ void taskOne(void)
     for (i = 0; i < ITER; i++)
     {
         semTake(semBinary, WAIT_FOREVER); /* wait indefinitely for semaphore */
-        printf("I am taskOne and global = %d......................\n", + +global);
+        printf("I am taskOne and global = %d......................\n", ++global);
         semGive(semBinary); /* give up semaphore */
     }
 }
