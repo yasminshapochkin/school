@@ -1,6 +1,6 @@
 
    // laptop = 10 , 1000 cents
-   //  NOT PER HOUR but per LAPTOP
+   //  PER HOUR PER LAPTOP
    // charger = 5 , 500 cents
    // bag = 8 , 800 cents
 
@@ -11,71 +11,114 @@
 
 
 
-typedef Rental=({
-    int numComp,
+typedef RentalRequest=({
+    String name,
+    int computers,
+    int hours,
     bool bags,
-    bool chargers,
-    int laptopSum,
-    int acsPrice,
-    int discount,
-    int total,
-  });
+    bool chargers
+});
+
+typedef ParseResult= ({
+  RentalRequest? request,
+  Map<String,String> errors
+});
+
+typedef RentalQuote=({
+  RentalRequest request,
+  int beforeDiscount,
+  int accessories,
+  int discount,
+  int total
+});
 
 class RentalLogic {
   static const int kLaptopPerHour = 1000;
   static const int kChargerPerLaptop = 500;
   static const int kBagPerLaptop = 800;
-  static const int personalLimit = 23; /// both id's ends with 3
 
   
 
-////!@11111 
+int personalLimit(){
+  return 23;/// both id's ends with 3
+}
 
-  ({Rental? rental, String? error}) calcPrice(String sComputers , String sHours, bool chargers , bool bags ){
-    
-    //check if inputs are valid
-    String? compValid = computersInputValidation(sComputers);
-    String? hourValid=hoursInputValidation(sHours);
-    if (compValid != null) {
-      return (rental:null,error:compValid);
+  String money(int agorot){
+    return(agorot/100).toStringAsFixed(2);
+  }
+
+  RentalQuote calculate(RentalRequest request){
+    final beforeDiscount= kLaptopPerHour * request.computers * request.hours;
+
+    int accessories = 0;
+
+    if(request.chargers){
+      accessories+= kChargerPerLaptop * request.computers;
     }
-    if (hourValid != null) {
-      return (rental:null,error: hourValid);
+    if (request.bags){
+      accessories+= kBagPerLaptop * request.computers;
     }
 
-    // send to be validated for the max hopusr
-    int computers = int.parse(sComputers.trim());
-    int hours = int.parse(sHours.trim());
+    final percent=discountPercent(request.computers, request.hours);
+
+    final discount = beforeDiscount * percent ~/100; //חילוק שלמים
+    final total= beforeDiscount -discount +accessories;
     
-    //if(ans == false){return 'חריגה בשעות שימוש מצטברות';}
-    int totalHours = computers*hours ; 
-    if (totalHours > personalLimit){return (rental:null ,error: 'חריגה בשעות שימוש מצטברות');}
-
-    int discount  = calcDiscount(computers, hours);
-    int additionalPrice = 0;
-    if(chargers){additionalPrice += kChargerPerLaptop*computers; }
-    if(bags){additionalPrice += kBagPerLaptop*computers; }
-
-    int price =( kLaptopPerHour*hours*computers - hours*computers*discount) + additionalPrice ;
-
-    final Rental rental=(numComp: computers, bags: bags, chargers: chargers,laptopSum:kLaptopPerHour*hours*computers,acsPrice:additionalPrice  , discount: discount * totalHours, total: price);
-
-    return (rental:rental,error: null);
+    return(request:request, beforeDiscount:beforeDiscount, accessories:accessories, discount:discount, total:total);
   }
 
-  int calcDiscount(int computers, int hours ){
-    int discount = 0; 
-    if ( hours > 3){ discount = 100;}
-    if (computers> 2 ){discount = 150;}
-    return discount;
+//calc discount percentage
+  int discountPercent(int computers, int hours ){
+    
+    if ( computers >= 3){ return 15;}
+    if (hours >= 4 ){return 10;}
+    return 0;
   }
 
-  
-  /*
-  bool inputValidation(int computers, int hours ){
-    return true;
+
+  ParseResult parseRequest(String nameText, String computersText, String hoursText, bool chargers, bool bags){
+    final errors = <String,String>{};
+
+    final nameError = nameInputValidation(nameText);
+    final computersError = computersInputValidation(computersText);
+    final hoursError = hoursInputValidation(hoursText);
+
+    if(nameError != null){
+      errors['name']=nameError;
+    }
+
+    if(computersError != null){
+      errors['computers']=computersError;
+    }
+
+    if ( hoursError != null){
+      errors['hours']=hoursError;
+    }
+
+    if(errors.isNotEmpty){
+      return(request: null, errors:errors);
+    }
+
+    final computers = parseWhole(computersText)!;
+    final hours = parseWhole(hoursText)!;
+
+    if(computers * hours > personalLimit()){
+      errors['limit']='חריגה בשעות שימוש מצטברות';
+
+      return(request: null, errors:errors);
+    }
+
+    final RentalRequest request =(
+      name:nameText.trim(),
+      computers:computers,
+      hours: hours,
+      chargers: chargers,
+      bags: bags,
+    );
+
+  return( request: request, errors: errors);
+
   }
-  */
   
   
   int? parseWhole(String text){
@@ -110,9 +153,6 @@ class RentalLogic {
     final name = text.trim();
      
     if(name.isEmpty){return 'יש להזין שם';}
-    //if(name.contains("+")){return 'יש להזין שם מלא';}
-
-/* didnt finish!!!!!!!!!!!!!!!!!!!*/
 
     // all good 
     return null;
