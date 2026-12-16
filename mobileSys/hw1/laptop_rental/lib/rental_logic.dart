@@ -36,12 +36,12 @@ class RentalLogic {
   static const int kLaptopPerHour = 1000;
   static const int kChargerPerLaptop = 500;
   static const int kBagPerLaptop = 800;
-
+  static const int kPersonalLimit = 23;/// both id's ends with 3
   
 
-int personalLimit(){
-  return 23;/// both id's ends with 3
-}
+  int personalLimit(){
+    return kPersonalLimit;
+  }
 
   String money(int agorot){
     return(agorot/100).toStringAsFixed(2);

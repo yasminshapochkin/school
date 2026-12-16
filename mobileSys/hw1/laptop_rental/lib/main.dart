@@ -18,23 +18,23 @@ class _MyWidgetState extends State<MyWidget> {
   // class veriables :
   bool isBagChecked = false;
   bool isChargerChecked = false;
-// defenitly will need to be changed!!!!!!!!!!!!!!!!
-  final List<String> orders = []; 
-
+  
   final nameController = TextEditingController();
   final computersController = TextEditingController();
   final hoursController = TextEditingController();
 
-  String? calculationError;
-  String? nameError;
-  String? computersError;
-  String? hoursError;
+  final int limit=RentalLogic.kPersonalLimit;
 
   final logics = RentalLogic();
-  Rental? currentRental;
+  RentalQuote? currentRental;
   bool isConfirmed=false;
+  bool isStale= false;
+
+  Map<String,String> errors={};
 
   final messengerKey=GlobalKey<ScaffoldMessengerState>();
+
+  // functions
   @override
   void dispose() {
     nameController.dispose();
@@ -255,7 +255,7 @@ Widget buildPriceCard(Rental rental){
                   },
                 ),
                 Text(
-                  'מגבלה אישית: עד ${RentalLogic.personalLimit} שעות שימוש מצטברות (מחשבים × שעות)',
+                  'מגבלה אישית: עד ${RentalLogic.personalLimit()} שעות שימוש מצטברות (מחשבים × שעות)',
                 ),
                 const SizedBox(height: 20),
                 Row(
