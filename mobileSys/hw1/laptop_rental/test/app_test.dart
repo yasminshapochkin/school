@@ -5,7 +5,7 @@ import 'package:laptop_rental/main.dart';
 Future<void> openApp(WidgetTester tester) async {
   await tester.binding.setSurfaceSize(const Size(500, 1000));
   addTearDown(() => tester.binding.setSurfaceSize(null));
-  await tester.pumpWidget(const MyWidget());
+  await tester.pumpWidget(const RentalPage());
 }
 
 Future<void> enterRental(

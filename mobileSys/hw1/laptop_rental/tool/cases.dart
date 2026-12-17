@@ -5,6 +5,9 @@ import '../lib/rental_logic.dart';
 void main() {
   final logic = RentalLogic();
 
+  const expectedLimit = 23;
+  const customerName = 'Yossi';
+
   var checked = 0;
   var expectedAllowed = 0;
   var expectedRejected = 0;
@@ -16,54 +19,106 @@ void main() {
         for (final bags in [false, true]) {
           checked++;
 
-          final result = logic.calcPrice(
+          final description =
+              '$computers מחשבים, '
+              '$hours שעות, '
+              'מטען=$chargers, '
+              'תיק=$bags';
+
+          final parseResult = logic.parseRequest(
+            customerName,
             '$computers',
             '$hours',
             chargers,
             bags,
           );
 
-          final description =
-              '$computers מחשבים, $hours שעות, מטען=$chargers, תיק=$bags';
-
           final usage = computers * hours;
-          if (usage > 23) {
+
+          // מקרה שאמור להידחות בגלל המגבלה האישית
+          if (usage > expectedLimit) {
             expectedRejected++;
 
-            if (result.rental != null ||
-                result.error != 'חריגה בשעות שימוש מצטברות') {
+            final correctError =
+                parseResult.errors['limit'] ==
+                    'חריגה בשעות שימוש מצטברות';
+
+            if (parseResult.request != null ||
+                !correctError) {
               mismatches++;
+
               print('אי־התאמה עבור $description');
-              print('  צפויה שגיאת מגבלה, התקבל: $result');
+              print(
+                '  צפויה שגיאת מגבלה, '
+                'התקבל: $parseResult',
+              );
             }
+
             continue;
           }
 
+          // מקרה שאמור להיות חוקי
           expectedAllowed++;
 
-          // Expected prices are calculated independently, in agorot.
-          final laptopSum = computers * hours * 1000;
-          final accessoryPricePerComputer =
-              (chargers ? 500 : 0) + (bags ? 800 : 0);
-          final acsPrice = computers * accessoryPricePerComputer;
-          final percent = computers >= 3 ? 15 : (hours >= 4 ? 10 : 0);
-          final discount = laptopSum * percent ~/ 100;
+          if (parseResult.request == null) {
+            mismatches++;
 
-          final Rental expected = (
-            numComp: computers,
-            chargers: chargers,
-            bags: bags,
-            laptopSum: laptopSum,
-            acsPrice: acsPrice,
-            discount: discount,
-            total: laptopSum + acsPrice - discount,
+            print('אי־התאמה עבור $description');
+            print(
+              '  צפויה בקשה תקינה, '
+              'התקבלו שגיאות: ${parseResult.errors}',
+            );
+
+            continue;
+          }
+
+          final actualQuote = logic.calculate(
+            parseResult.request!,
           );
 
-          if (result.error != null || result.rental != expected) {
+          // בניית התוצאה הצפויה באופן עצמאי
+          final RentalRequest expectedRequest = (
+            name: customerName,
+            computers: computers,
+            hours: hours,
+            chargers: chargers,
+            bags: bags,
+          );
+
+          final beforeDiscount =
+              computers * hours * 1000;
+
+          final accessoryPricePerComputer =
+              (chargers ? 500 : 0) +
+              (bags ? 800 : 0);
+
+          final accessories =
+              computers * accessoryPricePerComputer;
+
+          final percent = computers >= 3
+              ? 15
+              : (hours >= 4 ? 10 : 0);
+
+          final discount =
+              beforeDiscount * percent ~/ 100;
+
+          final RentalQuote expectedQuote = (
+            request: expectedRequest,
+            beforeDiscount: beforeDiscount,
+            accessories: accessories,
+            discount: discount,
+            total:
+                beforeDiscount +
+                accessories -
+                discount,
+          );
+
+          if (actualQuote != expectedQuote) {
             mismatches++;
+
             print('אי־התאמה עבור $description');
-            print('  צפוי: $expected');
-            print('  התקבל: $result');
+            print('  צפוי: $expectedQuote');
+            print('  התקבל: $actualQuote');
           }
         }
       }
@@ -71,8 +126,12 @@ void main() {
   }
 
   print('מקרים שנבדקו: $checked');
-  print('מקרים שצריכים להתקבל: $expectedAllowed');
-  print('מקרים שצריכים להידחות: $expectedRejected');
+  print(
+    'מקרים שצריכים להתקבל: $expectedAllowed',
+  );
+  print(
+    'מקרים שצריכים להידחות: $expectedRejected',
+  );
   print('אי־התאמות: $mismatches');
 
   if (mismatches > 0) {
