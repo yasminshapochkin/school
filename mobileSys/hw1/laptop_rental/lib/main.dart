@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dart:developer' as dev;
 
@@ -16,7 +16,7 @@ class RentalPage extends StatefulWidget {
 }
 
 class _RentalPageState extends State<RentalPage> {
-  // class veriables :
+  // state veriables :
   bool _isBagChecked = false;
   bool _isChargerChecked = false;
 
@@ -26,7 +26,7 @@ class _RentalPageState extends State<RentalPage> {
 
   final int _limit = RentalLogic.personalLimit();
 
-  final _logics = RentalLogic();
+  final _logic = RentalLogic();
   RentalQuote? _quote;
 
   bool _confirmed = false;
@@ -46,7 +46,14 @@ class _RentalPageState extends State<RentalPage> {
   }
 
   void _calculate() {
-    final result = _logics.parseRequest(
+    if (_confirmed) {
+      setState(() {
+        _errors['general'] = 'ההשכרה כבר אושרה. יש להתחיל השכרה חדשה.';
+      });
+      return;
+    }
+
+    final result = _logic.parseRequest(
       _nameController.text,
       _computersController.text,
       _hoursController.text,
@@ -65,7 +72,7 @@ class _RentalPageState extends State<RentalPage> {
       return;
     }
 
-    final quote = _logics.calculate(result.request!);
+    final quote = _logic.calculate(result.request!);
 
     setState(() {
       _quote = quote;
@@ -116,6 +123,10 @@ class _RentalPageState extends State<RentalPage> {
       return;
     }
 
+    if (_errors.containsKey('limit')) {
+      return;
+    }
+
     final quote = _quote;
 
     if (quote == null) {
@@ -127,7 +138,7 @@ class _RentalPageState extends State<RentalPage> {
       return;
     }
 
-    final currentResult = _logics.parseRequest(
+    final currentResult = _logic.parseRequest(
       _nameController.text,
       _computersController.text,
       _hoursController.text,
@@ -160,31 +171,27 @@ class _RentalPageState extends State<RentalPage> {
       const SnackBar(content: Text('ההשכרה אושרה')),
     );
 
-    final percent = _logics.discountPercent(
+    final percent = _logic.discountPercent(
       quote.request.computers,
       quote.request.hours,
     );
-    final hours = int.parse(_hoursController.text.trim());
-
     dev.log(
       'confirmed: '
-      'name=${_nameController.text.trim()}, '
+      'name=${quote.request.name}, '
       'computers=${quote.request.computers}, '
-      'hours=$hours, '
+      'hours=${quote.request.hours}, '
       'charger=${quote.request.chargers}, bag=${quote.request.bags}, '
-      'before=${money(quote.beforeDiscount)}, '
-      'accessories=${money(quote.accessories)}, '
-      'discount=${money(quote.discount)} ($percent%), '
-      'total=${money(quote.total)}',
+      'before=${_logic.money(quote.beforeDiscount)}, '
+      'accessories=${_logic.money(quote.accessories)}, '
+      'discount=${_logic.money(quote.discount)} ($percent%), '
+      'total=${_logic.money(quote.total)}',
       name: 'Rental',
     );
   }
 
-  String money(int agorot) => (agorot / 100).toStringAsFixed(2);
-
-  Widget buildPriceCard(RentalQuote quote) {
+  Widget _buildPriceCard(RentalQuote quote) {
     Widget priceRow(String label, int agorot) {
-      final amount = (agorot / 100).toStringAsFixed(2);
+      final amount = _logic.money(agorot);
       return ListTile(
         title: Text(label),
         trailing: Text('$amount ₪', textDirection: TextDirection.ltr),
@@ -216,160 +223,176 @@ class _RentalPageState extends State<RentalPage> {
             title: const Text('השכרת מחשבים ניידים'),
             titleTextStyle: const TextStyle(color: Colors.black),
           ),
-          body: Padding(
+          body: ListView(
             padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                TextField(
-                  controller: _nameController,
-                  onChanged: (value) {
-                    setState(() {
-                      _clearCalculation();
-                      _updateErrorField(
-                        'name',
-                        _logics.nameInputValidation(value),
-                      );
-                    });
-                  },
-                  decoration: InputDecoration(
-                    labelText: 'שם מלא',
-                    border: OutlineInputBorder(),
-                    errorText: _errors['name'],
-                  ),
+            children: [
+              TextField(
+                controller: _nameController,
+                enabled: !_confirmed,
+                onChanged: (value) {
+                  setState(() {
+                    _clearCalculation();
+                    _updateErrorField(
+                      'name',
+                      _logic.nameInputValidation(value),
+                    );
+                  });
+                },
+                decoration: InputDecoration(
+                  labelText: 'שם מלא',
+                  border: OutlineInputBorder(),
+                  errorText: _errors['name'],
                 ),
-                const SizedBox(height: 20),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      // computers
-                      child: TextField(
-                        controller: _computersController,
-                        keyboardType: TextInputType.number,
-                        onChanged: (value) {
-                          setState(() {
-                            _clearCalculation();
-                            _updateErrorField(
-                              'computers',
-                              _logics.computersInputValidation(value),
-                            );
-                          });
-                        },
-                        decoration: InputDecoration(
-                          labelText: 'מספר מחשבים (1-5)',
-                          border: OutlineInputBorder(),
-                          errorText: _errors['computers'],
-                        ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    // computers
+                    child: TextField(
+                      controller: _computersController,
+                      enabled: !_confirmed,
+                      keyboardType: TextInputType.number,
+                      onChanged: (value) {
+                        setState(() {
+                          _clearCalculation();
+                          _updateErrorField(
+                            'computers',
+                            _logic.computersInputValidation(value),
+                          );
+                        });
+                      },
+                      decoration: InputDecoration(
+                        labelText: 'מספר מחשבים (1-5)',
+                        border: OutlineInputBorder(),
+                        errorText: _errors['computers'],
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      // hours
-                      child: TextField(
-                        controller: _hoursController,
-                        keyboardType: TextInputType.number,
-                        onChanged: (value) {
-                          setState(() {
-                            _clearCalculation();
-                            _updateErrorField(
-                              'hours',
-                              _logics.hoursInputValidation(value),
-                            );
-                          });
-                        },
-                        decoration: InputDecoration(
-                          labelText: 'מספר שעות (1-8)',
-                          border: OutlineInputBorder(),
-                          errorText: _errors['hours'],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                CheckboxListTile(
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('מטען נוסף (5 ש"ח למחשב)'),
-                  value: _isChargerChecked,
-                  onChanged: (bool? value) {
-                    setState(() {
-                      _isChargerChecked = value!;
-                      _clearCalculation();
-                    });
-                  },
-                ),
-                CheckboxListTile(
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('תיק נשיאה (8 ש"ח למחשב)'),
-                  value: _isBagChecked,
-                  onChanged: (bool? value) {
-                    setState(() {
-                      _isBagChecked = value!;
-                      _clearCalculation();
-                    });
-                  },
-                ),
-                Text(
-                  'מגבלה אישית: עד $_limit שעות שימוש מצטברות (מחשבים × שעות)',
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.indigoAccent,
-                          foregroundColor: Colors.white,
-                        ),
-                        onPressed: _calculate,
-                        child: Text('חשב עלות'),
-                      ),
-                    ),
-                    const SizedBox(width: 30),
-                    Expanded(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.indigoAccent,
-                          foregroundColor: Colors.white,
-                        ),
-                        onPressed: _confirmRental,
-                        child: Text('אישור השכרה'),
-                      ),
-                    ),
-                    const SizedBox(width: 30),
-                    Expanded(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.indigoAccent,
-                          foregroundColor: Colors.white,
-                        ),
-                        onPressed: _newRental,
-                        child: Text('השכרה חדשה'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                if ((_errors['general'] ?? _errors['limit']) case final message?)
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.red,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      message,
-                      style: const TextStyle(color: Colors.white),
                     ),
                   ),
-                
-                if (_quote case final quote?) buildPriceCard(quote),
-              ],
-            ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    // hours
+                    child: TextField(
+                      controller: _hoursController,
+                      enabled: !_confirmed,
+                      keyboardType: TextInputType.number,
+                      onChanged: (value) {
+                        setState(() {
+                          _clearCalculation();
+                          _updateErrorField(
+                            'hours',
+                            _logic.hoursInputValidation(value),
+                          );
+                        });
+                      },
+                      decoration: InputDecoration(
+                        labelText: 'מספר שעות (1-8)',
+                        border: OutlineInputBorder(),
+                        errorText: _errors['hours'],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              CheckboxListTile(
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+                title: const Text('מטען נוסף (5 ש"ח למחשב)'),
+                value: _isChargerChecked,
+                onChanged: _confirmed
+                    ? null
+                    : (value) {
+                        setState(() {
+                          _isChargerChecked = value ?? false;
+                          _clearCalculation();
+                        });
+                      },
+              ),
+              CheckboxListTile(
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+                title: const Text('תיק נשיאה (8 ש"ח למחשב)'),
+                value: _isBagChecked,
+                onChanged: _confirmed
+                    ? null
+                    : (value) {
+                        setState(() {
+                          _isBagChecked = value ?? false;
+                          _clearCalculation();
+                        });
+                      },
+              ),
+              Text(
+                'מגבלה אישית: עד $_limit שעות שימוש מצטברות (מחשבים × שעות)',
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.indigoAccent,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: _calculate,
+                      child: Text('חשב עלות'),
+                    ),
+                  ),
+                  const SizedBox(width: 30),
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.indigoAccent,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: _confirmRental,
+                      child: Text('אישור השכרה'),
+                    ),
+                  ),
+                  const SizedBox(width: 30),
+                  Expanded(
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.indigoAccent,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: _newRental,
+                      child: Text('השכרה חדשה'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              if ((_errors['general'] ?? _errors['limit']) case final message?)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.red,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    message,
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                ),
+
+              if (_stale)
+                const Padding(
+                  padding: EdgeInsets.only(top: 12, bottom: 12),
+                  child: Text(
+                    'הפרטים השתנו – יש לחשב מחדש',
+                    style: TextStyle(
+                      color: Colors.orange,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+
+              if (_quote case final quote?) _buildPriceCard(quote),
+            ],
           ),
         ),
       ),

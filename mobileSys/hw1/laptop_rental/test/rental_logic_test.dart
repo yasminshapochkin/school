@@ -5,14 +5,11 @@ void main() {
   final logic = RentalLogic();
 
   group('parseWhole', () {
-    test(
-      'accepts digits, leading zeros, and surrounding spaces',
-      () {
-        expect(logic.parseWhole('3'), 3);
-        expect(logic.parseWhole('03'), 3);
-        expect(logic.parseWhole(' 3 '), 3);
-      },
-    );
+    test('accepts digits, leading zeros, and surrounding spaces', () {
+      expect(logic.parseWhole('3'), 3);
+      expect(logic.parseWhole('03'), 3);
+      expect(logic.parseWhole(' 3 '), 3);
+    });
 
     for (final input in [
       '',
@@ -23,6 +20,7 @@ void main() {
       '+3',
       '09a',
       '1e2',
+      '٣',
     ]) {
       test('rejects "$input"', () {
         expect(logic.parseWhole(input), isNull);
@@ -86,12 +84,9 @@ void main() {
       expect(logic.discountPercent(3, 1), 15);
     });
 
-    test(
-      'when both rules apply only the higher discount is used',
-      () {
-        expect(logic.discountPercent(3, 4), 15);
-      },
-    );
+    test('when both rules apply only the higher discount is used', () {
+      expect(logic.discountPercent(3, 4), 15);
+    });
   });
 
   group('money', () {
@@ -104,15 +99,10 @@ void main() {
 
   group('parseRequest', () {
     test('creates a valid request', () {
-      final result = logic.parseRequest(
-        ' Yossi ',
-        '2',
-        '3',
-        false,
-        false,
-      );
+      final result = logic.parseRequest(' Yossi ', '2', '3', false, false);
 
       expect(result.errors, isEmpty);
+
       expect(result.request, isNotNull);
 
       final request = result.request!;
@@ -125,123 +115,84 @@ void main() {
     });
 
     test('returns a name error', () {
-      final result = logic.parseRequest(
-        '   ',
-        '2',
-        '3',
-        false,
-        false,
-      );
+      final result = logic.parseRequest('   ', '2', '3', false, false);
 
       expect(result.request, isNull);
+
       expect(result.errors['name'], 'יש להזין שם');
     });
 
     test('returns a computer range error', () {
       for (final input in ['0', '6']) {
-        final result = logic.parseRequest(
-          'Yossi',
-          input,
-          '2',
-          false,
-          false,
-        );
+        final result = logic.parseRequest('Yossi', input, '2', false, false);
 
         expect(result.request, isNull);
-        expect(
-          result.errors['computers'],
-          'מספר המחשבים חייב להיות בין 1 ל-5',
-        );
+
+        expect(result.errors['computers'], 'מספר המחשבים חייב להיות בין 1 ל-5');
       }
     });
 
     test('returns a non-integer computer error', () {
-      final result = logic.parseRequest(
-        'Yossi',
-        '2.5',
-        '2',
-        false,
-        false,
-      );
+      final result = logic.parseRequest('Yossi', '2.5', '2', false, false);
 
       expect(result.request, isNull);
-      expect(
-        result.errors['computers'],
-        'מספר המחשבים חייב להיות מספר שלם',
-      );
+
+      expect(result.errors['computers'], 'מספר המחשבים חייב להיות מספר שלם');
     });
 
     test('returns an hours range error', () {
       for (final input in ['0', '9']) {
-        final result = logic.parseRequest(
-          'Yossi',
-          '1',
-          input,
-          false,
-          false,
-        );
+        final result = logic.parseRequest('Yossi', '1', input, false, false);
 
         expect(result.request, isNull);
-        expect(
-          result.errors['hours'],
-          'מספר השעות חייב להיות בין 1 ל-8',
-        );
+
+        expect(result.errors['hours'], 'מספר השעות חייב להיות בין 1 ל-8');
       }
     });
 
     test('returns a non-integer hours error', () {
-      final result = logic.parseRequest(
-        'Yossi',
-        '1',
-        'abc',
-        false,
-        false,
-      );
+      final result = logic.parseRequest('Yossi', '1', 'abc', false, false);
 
       expect(result.request, isNull);
-      expect(
-        result.errors['hours'],
-        'מספר השעות חייב להיות מספר שלם',
-      );
+
+      expect(result.errors['hours'], 'מספר השעות חייב להיות מספר שלם');
     });
 
     test('returns multiple field errors together', () {
-      final result = logic.parseRequest(
-        '',
-        '2.5',
-        'abc',
-        false,
-        false,
-      );
+      final result = logic.parseRequest('', '2.5', 'abc', false, false);
 
       expect(result.request, isNull);
+
       expect(result.errors['name'], isNotNull);
+
       expect(result.errors['computers'], isNotNull);
+
       expect(result.errors['hours'], isNotNull);
     });
   });
 
   group('calculate', () {
-    test(
-      'two computers for three hours without accessories cost 6000',
-      () {
-        final RentalRequest request = (
-          name: 'Yossi',
-          computers: 2,
-          hours: 3,
-          chargers: false,
-          bags: false,
-        );
+    test('two computers for three hours without accessories cost 6000', () {
+      final RentalRequest request = (
+        name: 'Yossi',
+        computers: 2,
+        hours: 3,
+        chargers: false,
+        bags: false,
+      );
 
-        final quote = logic.calculate(request);
+      final quote = logic.calculate(request);
 
-        expect(quote.request, request);
-        expect(quote.beforeDiscount, 6000);
-        expect(quote.accessories, 0);
-        expect(quote.discount, 0);
-        expect(quote.total, 6000);
-      },
-    );
+      expect(quote.request, request);
+
+      expect(quote.beforeDiscount, 6000);
+
+      expect(quote.accessories, 0);
+
+      expect(quote.discount, 0);
+
+      expect(quote.total, 6000);
+    });
 
     test(
       'discount applies only to computers when both accessories are selected',
@@ -257,60 +208,64 @@ void main() {
         final quote = logic.calculate(request);
 
         expect(quote.request.chargers, isTrue);
+
         expect(quote.request.bags, isTrue);
+
         expect(quote.beforeDiscount, 12000);
+
         expect(quote.accessories, 3900);
+
         expect(quote.discount, 1800);
+
         expect(quote.total, 14100);
       },
     );
 
-    test(
-      'accessory cost depends on computer count and not hours',
-      () {
-        final RentalRequest shortRequest = (
-          name: 'Yossi',
-          computers: 2,
-          hours: 1,
-          chargers: true,
-          bags: true,
-        );
+    test('accessory cost depends on computer count and not hours', () {
+      final RentalRequest shortRequest = (
+        name: 'Yossi',
+        computers: 2,
+        hours: 1,
+        chargers: true,
+        bags: true,
+      );
 
-        final RentalRequest longRequest = (
-          name: 'Yossi',
-          computers: 2,
-          hours: 4,
-          chargers: true,
-          bags: true,
-        );
+      final RentalRequest longRequest = (
+        name: 'Yossi',
+        computers: 2,
+        hours: 4,
+        chargers: true,
+        bags: true,
+      );
 
-        final shortQuote = logic.calculate(shortRequest);
-        final longQuote = logic.calculate(longRequest);
+      final shortQuote = logic.calculate(shortRequest);
 
-        expect(shortQuote.accessories, 2600);
-        expect(longQuote.accessories, 2600);
-      },
-    );
+      final longQuote = logic.calculate(longRequest);
 
-    test(
-      'one computer for five hours with charger costs 5000',
-      () {
-        final RentalRequest request = (
-          name: 'Yossi',
-          computers: 1,
-          hours: 5,
-          chargers: true,
-          bags: false,
-        );
+      expect(shortQuote.accessories, 2600);
 
-        final quote = logic.calculate(request);
+      expect(longQuote.accessories, 2600);
+    });
 
-        expect(quote.beforeDiscount, 5000);
-        expect(quote.accessories, 500);
-        expect(quote.discount, 500);
-        expect(quote.total, 5000);
-      },
-    );
+    test('one computer for five hours with charger costs 5000', () {
+      final RentalRequest request = (
+        name: 'Yossi',
+        computers: 1,
+        hours: 5,
+        chargers: true,
+        bags: false,
+      );
+
+      final quote = logic.calculate(request);
+
+      expect(quote.beforeDiscount, 5000);
+
+      expect(quote.accessories, 500);
+
+      expect(quote.discount, 500);
+
+      expect(quote.total, 5000);
+    });
   });
 
   group('personalLimit', () {
@@ -319,47 +274,26 @@ void main() {
     });
 
     test('three computers for seven hours are allowed', () {
-      final result = logic.parseRequest(
-        'Yossi',
-        '3',
-        '7',
-        false,
-        false,
-      );
+      final result = logic.parseRequest('Yossi', '3', '7', false, false);
 
       expect(result.errors, isEmpty);
+
       expect(result.request, isNotNull);
     });
 
-    test(
-      'three computers for eight hours exceed the personal limit',
-      () {
-        final result = logic.parseRequest(
-          'Yossi',
-          '3',
-          '8',
-          false,
-          false,
-        );
+    test('three computers for eight hours exceed the personal limit', () {
+      final result = logic.parseRequest('Yossi', '3', '8', false, false);
 
-        expect(result.request, isNull);
-        expect(
-          result.errors['limit'],
-          'חריגה בשעות שימוש מצטברות',
-        );
-      },
-    );
+      expect(result.request, isNull);
 
-    test('exactly at the personal limit is allowed', () {
-      final result = logic.parseRequest(
-        'Yossi',
-        '1',
-        '8',
-        false,
-        false,
-      );
+      expect(result.errors['limit'], 'חריגה בשעות שימוש מצטברות');
+    });
+
+    test('a value below the personal limit is allowed', () {
+      final result = logic.parseRequest('Yossi', '1', '8', false, false);
 
       expect(result.errors, isEmpty);
+
       expect(result.request, isNotNull);
     });
   });

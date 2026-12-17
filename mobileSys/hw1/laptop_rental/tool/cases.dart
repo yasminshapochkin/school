@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import '../lib/rental_logic.dart';
+import 'package:laptop_rental/rental_logic.dart';
 
 void main() {
   final logic = RentalLogic();
@@ -35,7 +35,7 @@ void main() {
 
           final usage = computers * hours;
 
-          // מקרה שאמור להידחות בגלל המגבלה האישית
+          // מקרה שאמור להידחות בגלל המגבלה האישית.
           if (usage > expectedLimit) {
             expectedRejected++;
 
@@ -47,26 +47,41 @@ void main() {
                 !correctError) {
               mismatches++;
 
-              print('אי־התאמה עבור $description');
-              print(
+              stdout.writeln(
+                'אי־התאמה עבור $description',
+              );
+
+              stdout.writeln(
                 '  צפויה שגיאת מגבלה, '
                 'התקבל: $parseResult',
               );
             }
 
+            stdout.writeln(
+              '$checked. $description → נדחה',
+            );
+
             continue;
           }
 
-          // מקרה שאמור להיות חוקי
+          // מקרה שאמור להיות חוקי.
           expectedAllowed++;
 
           if (parseResult.request == null) {
             mismatches++;
 
-            print('אי־התאמה עבור $description');
-            print(
+            stdout.writeln(
+              'אי־התאמה עבור $description',
+            );
+
+            stdout.writeln(
               '  צפויה בקשה תקינה, '
               'התקבלו שגיאות: ${parseResult.errors}',
+            );
+
+            stdout.writeln(
+              '$checked. $description → '
+              'נכשל בפענוח',
             );
 
             continue;
@@ -76,7 +91,7 @@ void main() {
             parseResult.request!,
           );
 
-          // בניית התוצאה הצפויה באופן עצמאי
+          // בניית הבקשה הצפויה באופן עצמאי.
           final RentalRequest expectedRequest = (
             name: customerName,
             computers: computers,
@@ -85,9 +100,11 @@ void main() {
             bags: bags,
           );
 
+          // מחיר המחשבים לפני הנחה.
           final beforeDiscount =
               computers * hours * 1000;
 
+          // מחיר הציוד הנלווה לכל מחשב.
           final accessoryPricePerComputer =
               (chargers ? 500 : 0) +
               (bags ? 800 : 0);
@@ -95,10 +112,13 @@ void main() {
           final accessories =
               computers * accessoryPricePerComputer;
 
+          // כאשר שתי ההנחות מתקיימות,
+          // משתמשים רק בהנחה הגבוהה.
           final percent = computers >= 3
               ? 15
               : (hours >= 4 ? 10 : 0);
 
+          // ההנחה חלה על המחשבים בלבד.
           final discount =
               beforeDiscount * percent ~/ 100;
 
@@ -116,23 +136,49 @@ void main() {
           if (actualQuote != expectedQuote) {
             mismatches++;
 
-            print('אי־התאמה עבור $description');
-            print('  צפוי: $expectedQuote');
-            print('  התקבל: $actualQuote');
+            stdout.writeln(
+              'אי־התאמה עבור $description',
+            );
+
+            stdout.writeln(
+              '  צפוי: $expectedQuote',
+            );
+
+            stdout.writeln(
+              '  התקבל: $actualQuote',
+            );
           }
+
+          stdout.writeln(
+            '$checked. $description → '
+            '${logic.money(actualQuote.total)} ₪',
+          );
         }
       }
     }
   }
 
-  print('מקרים שנבדקו: $checked');
-  print(
-    'מקרים שצריכים להתקבל: $expectedAllowed',
+  stdout.writeln();
+  stdout.writeln('סיכום');
+  stdout.writeln('------');
+
+  stdout.writeln(
+    'מקרים שנבדקו: $checked',
   );
-  print(
-    'מקרים שצריכים להידחות: $expectedRejected',
+
+  stdout.writeln(
+    'מקרים שצריכים להתקבל: '
+    '$expectedAllowed',
   );
-  print('אי־התאמות: $mismatches');
+
+  stdout.writeln(
+    'מקרים שצריכים להידחות: '
+    '$expectedRejected',
+  );
+
+  stdout.writeln(
+    'אי־התאמות: $mismatches',
+  );
 
   if (mismatches > 0) {
     exitCode = 1;
