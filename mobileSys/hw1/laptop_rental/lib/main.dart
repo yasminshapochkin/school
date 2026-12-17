@@ -37,27 +37,27 @@ class _RentalPageState extends State<RentalPage> {
   // functions
   @override
   void dispose() {
-    nameController.dispose();
-    computersController.dispose();
-    hoursController.dispose();
+    _nameController.dispose();
+    _computersController.dispose();
+    _hoursController.dispose();
     super.dispose();
   }
 
   void calculate(){
-    final name = logics.nameInputValidation(nameController.text);
-    final computers = logics.computersInputValidation(computersController.text);
-    final hours = logics.hoursInputValidation(hoursController.text);
+    final name = logics.nameInputValidation(_nameController.text);
+    final computers = logics.computersInputValidation(_computersController.text);
+    final hours = logics.hoursInputValidation(_hoursController.text);
 
     final firstError= name ?? computers ?? hours;
-    Rental? rental;
+    RentalRequest? rental;
 
     String? error = firstError;
 
     if (firstError==null){
-      final res= logics.calcPrice(computersController.text, hoursController.text, isChargerChecked, isBagChecked);
+      final res= logics.calculate(rental!);
 
-      rental=res.rental;
-      error= res.error;
+      rental=res.request;
+      error= _errors;
     }
     setState(() {
       nameError=name;
@@ -69,36 +69,34 @@ class _RentalPageState extends State<RentalPage> {
   }
 
   void clearCalc(){
-    currentRental=null;
-    calculationError=null;
+    _quote=null;
+    _errors={};
   }
 
 void newRental(){
   setState(() {
-    nameController.clear();
-    computersController.clear();
-    hoursController.clear();
+    _nameController.clear();
+    _computersController.clear();
+    _hoursController.clear();
 
-    isBagChecked=false;
-    isChargerChecked=false;
+    _isBagChecked=false;
+    _isChargerChecked=false;
     
-    isConfirmed=false;
-    nameError=null;
-    computersError=null;
-    hoursError=null;
+    _confirmed=false;
+    _errors = {};
     messengerKey.currentState?.clearSnackBars();
     clearCalc();
   });
 }
 void confirmRental() {
-  if (isConfirmed) {
+  if (_confirmed) {
     setState(() {
       calculationError = 'ההשכרה כבר אושרה. יש להתחיל השכרה חדשה.';
     });
     return;
   }
 
-  final rental = currentRental;
+  final rental = _quote;
   if (rental == null) {
     setState(() {
       calculationError = 'יש לחשב עלות לפני אישור ההשכרה.';
@@ -107,7 +105,7 @@ void confirmRental() {
   }
 
   setState(() {
-    isConfirmed = true;
+    _confirmed = true;
     calculationError = null;
   });
 
@@ -117,23 +115,23 @@ void confirmRental() {
 
   String money(int agorot) => (agorot / 100).toStringAsFixed(2);
 
-  final hours = int.parse(hoursController.text.trim());
-  final percent = logics.calcDiscount(rental.numComp, hours) * 100 ~/
+  final hours = int.parse(_hoursController.text.trim());
+  final percent = logics.discountPercent(rental.request.computers, hours) * 100 ~/
       RentalLogic.kLaptopPerHour;
 
   dev.log(
-    'confirmed: name=${nameController.text.trim()}, '
-    'computers=${rental.numComp}, hours=$hours, '
-    'charger=${rental.chargers}, bag=${rental.bags}, '
-    'before=${money(rental.laptopSum)}, '
-    'accessories=${money(rental.acsPrice)}, '
+    'confirmed: name=${_nameController.text.trim()}, '
+    'computers=${rental.request.computers}, hours=$hours, '
+    'charger=${rental.request.chargers}, bag=${rental.request.bags}, '
+    'before=${money(rental.beforeDiscount)}, '
+    'accessories=${money(rental.accessories)}, '
     'discount=${money(rental.discount)} ($percent%), '
     'total=${money(rental.total)}',
     name: 'Rental',
   );
 }
 
-Widget buildPriceCard(Rental rental){
+Widget buildPriceCard(RentalRequest rental){
   Widget priceRow(String label,int agorot){
     final amount=(agorot/100).toStringAsFixed(2);
     return ListTile(
@@ -145,8 +143,8 @@ Widget buildPriceCard(Rental rental){
   return Card(
     child: Column(
       children: [
-        priceRow('השכרת מחשבים לפני הנחה',rental.laptopSum),
-        priceRow('ציוד נלווה', rental.acsPrice),
+        priceRow('השכרת מחשבים לפני הנחה',rental.beforeDiscount),
+        priceRow('ציוד נלווה', rental.accessories),
         priceRow('סכום ההנחה', rental.discount),
         const Divider(height:1),
         priceRow('מחיר סופי לתשלום', rental.total)
@@ -174,17 +172,17 @@ Widget buildPriceCard(Rental rental){
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 TextField(
-                  controller: nameController,
+                  controller: _nameController,
                   onChanged: (value){
                     setState(() {
                       clearCalc();
-                      nameError = logics.nameInputValidation(value);
+                      _errors['name'] = logics.nameInputValidation(value);
                     });
                   },
                   decoration: InputDecoration(
                     labelText: 'שם מלא',
                     border: OutlineInputBorder(),
-                    errorText: nameError , 
+                    errorText: _errors['name'] , 
                   ),
                   
                 ),
@@ -194,36 +192,36 @@ Widget buildPriceCard(Rental rental){
                   children: [
                     Expanded( // computers 
                       child: TextField(
-                        controller: computersController,
+                        controller: _computersController,
                         keyboardType: TextInputType.number,
                         onChanged: (value){
                           setState(() {
                             clearCalc();
-                            computersError = logics.computersInputValidation(value);
+                            _errors['computers'] = logics.computersInputValidation(value);
                           });
                         },
                         decoration: InputDecoration(
                           labelText: 'מספר מחשבים (1-5)',
                           border: OutlineInputBorder(),
-                          errorText: computersError,
+                          errorText: _errors['computers'],
                         ),
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded( // hours
                       child: TextField(
-                        controller: hoursController,
+                        controller: _hoursController,
                         keyboardType: TextInputType.number,
                                                 onChanged: (value){
                           setState(() {
                             clearCalc();
-                            hoursError = logics.hoursInputValidation(value);
+                            _errors['hours'] = logics.hoursInputValidation(value);
                           });
                         },
                         decoration: InputDecoration(
                           labelText: 'מספר שעות (1-8)',
                           border: OutlineInputBorder(),
-                          errorText: hoursError,
+                          errorText: _errors['hours'],
                         ),
                       ),
                     ),
@@ -234,10 +232,10 @@ Widget buildPriceCard(Rental rental){
                   controlAffinity: ListTileControlAffinity.leading,
                   contentPadding: EdgeInsets.zero,
                   title: const Text('מטען נוסף (5 ש"ח למחשב)'),
-                  value: isChargerChecked,
+                  value: _isChargerChecked,
                   onChanged: (bool? value) {
                     setState(() {
-                      isChargerChecked = value!;
+                      _isChargerChecked = value!;
                       clearCalc();
                     });
                   },
@@ -246,10 +244,10 @@ Widget buildPriceCard(Rental rental){
                   controlAffinity: ListTileControlAffinity.leading,
                   contentPadding: EdgeInsets.zero,
                   title: const Text('תיק נשיאה (8 ש"ח למחשב)'),
-                  value: isBagChecked,
+                  value: _isBagChecked,
                   onChanged: (bool? value) {
                     setState(() {
-                      isBagChecked = value!;
+                      _isBagChecked = value!;
                       clearCalc();
                     });
                   },
@@ -295,7 +293,7 @@ Widget buildPriceCard(Rental rental){
                   ],
                 ),
                 const SizedBox(height: 20),
-                if (calculationError case final message?)
+                if (_errors case final message?)
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
@@ -327,8 +325,8 @@ Widget buildPriceCard(Rental rental){
                     },
                   ),
                 ),*/
-                if (currentRental case final rental?)
-                    buildPriceCard(rental),
+                if (_quote case final rental?)
+                    buildPriceCard(rental.request),
               ],
             ),
           ),
