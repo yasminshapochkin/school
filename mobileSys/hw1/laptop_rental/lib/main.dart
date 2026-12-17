@@ -4,33 +4,33 @@ import 'rental_logic.dart';
 //import 'package:material_ui/material_ui.dart';
 
 void main() {
-  runApp(MyWidget());
+  runApp(RentalPage());
 }
 
-class MyWidget extends StatefulWidget {
-  const MyWidget({super.key});
+class RentalPage extends StatefulWidget {
+  const RentalPage({super.key});
 
   @override
-  State<MyWidget> createState() => _MyWidgetState();
+  State<RentalPage> createState() => _RentalPageState();
 }
 
-class _MyWidgetState extends State<MyWidget> {
+class _RentalPageState extends State<RentalPage> {
   // class veriables :
-  bool isBagChecked = false;
-  bool isChargerChecked = false;
+  bool _isBagChecked = false;
+  bool _isChargerChecked = false;
   
-  final nameController = TextEditingController();
-  final computersController = TextEditingController();
-  final hoursController = TextEditingController();
+  final _nameController = TextEditingController();
+  final _computersController = TextEditingController();
+  final _hoursController = TextEditingController();
 
-  final int limit=RentalLogic.kPersonalLimit;
+  final int _limit=RentalLogic.personalLimit();
 
   final logics = RentalLogic();
-  RentalQuote? currentRental;
-  bool isConfirmed=false;
-  bool isStale= false;
+  RentalQuote? _quote;
+  bool _confirmed=false;
+  bool _isStale= false;
 
-  Map<String,String> errors={};
+  Map<String,String> _errors={};
 
   final messengerKey=GlobalKey<ScaffoldMessengerState>();
 
