@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+
 import 'dart:developer' as dev;
+
 import 'rental_logic.dart';
-//import 'package:material_ui/material_ui.dart';
 
 void main() {
-  runApp(RentalPage());
+  runApp(const RentalPage());
 }
 
 class RentalPage extends StatefulWidget {
@@ -18,21 +19,22 @@ class _RentalPageState extends State<RentalPage> {
   // class veriables :
   bool _isBagChecked = false;
   bool _isChargerChecked = false;
-  
+
   final _nameController = TextEditingController();
   final _computersController = TextEditingController();
   final _hoursController = TextEditingController();
 
-  final int _limit=RentalLogic.personalLimit();
+  final int _limit = RentalLogic.personalLimit();
 
-  final logics = RentalLogic();
+  final _logics = RentalLogic();
   RentalQuote? _quote;
-  bool _confirmed=false;
-  bool _isStale= false;
 
-  Map<String,String> _errors={};
+  bool _confirmed = false;
+  bool _stale = false;
 
-  final messengerKey=GlobalKey<ScaffoldMessengerState>();
+  Map<String, String> _errors = {};
+
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
   // functions
   @override
@@ -43,120 +45,169 @@ class _RentalPageState extends State<RentalPage> {
     super.dispose();
   }
 
-  void calculate(){
-    final name = logics.nameInputValidation(_nameController.text);
-    final computers = logics.computersInputValidation(_computersController.text);
-    final hours = logics.hoursInputValidation(_hoursController.text);
+  void _calculate() {
+    final result = _logics.parseRequest(
+      _nameController.text,
+      _computersController.text,
+      _hoursController.text,
+      _isChargerChecked,
+      _isBagChecked,
+    );
 
-    final firstError= name ?? computers ?? hours;
-    RentalRequest? rental;
+    if (result.request == null) {
+      setState(() {
+        _errors = Map<String, String>.from(result.errors);
 
-    String? error = firstError;
+        _quote = null;
+        _stale = false;
+      });
 
-    if (firstError==null){
-      final res= logics.calculate(rental!);
-
-      rental=res.request;
-      error= _errors;
+      return;
     }
+
+    final quote = _logics.calculate(result.request!);
+
     setState(() {
-      nameError=name;
-      computersError = computers;
-      hoursError = hours;
-      calculationError = error;
-      currentRental=rental;
+      _quote = quote;
+      _errors = {};
+      _stale = false;
     });
   }
 
-  void clearCalc(){
-    _quote=null;
-    _errors={};
+  void _updateErrorField(String field, String? error) {
+    if (error == null) {
+      _errors.remove(field);
+    } else {
+      _errors[field] = error;
+    }
   }
 
-void newRental(){
-  setState(() {
-    _nameController.clear();
-    _computersController.clear();
-    _hoursController.clear();
+  void _clearCalculation() {
+    if (_quote != null) {
+      _stale = true;
+    }
+    _quote = null;
+    _errors.remove('general');
+    _errors.remove('limit');
+  }
 
-    _isBagChecked=false;
-    _isChargerChecked=false;
-    
-    _confirmed=false;
-    _errors = {};
-    messengerKey.currentState?.clearSnackBars();
-    clearCalc();
-  });
-}
-void confirmRental() {
-  if (_confirmed) {
+  void _newRental() {
     setState(() {
-      calculationError = 'ההשכרה כבר אושרה. יש להתחיל השכרה חדשה.';
+      _nameController.clear();
+      _computersController.clear();
+      _hoursController.clear();
+
+      _isBagChecked = false;
+      _isChargerChecked = false;
+
+      _quote = null;
+      _confirmed = false;
+      _stale = false;
+      _errors = {};
     });
-    return;
+    _messengerKey.currentState?.clearSnackBars();
   }
 
-  final rental = _quote;
-  if (rental == null) {
+  void _confirmRental() {
+    if (_confirmed) {
+      setState(() {
+        _errors['general'] = 'ההשכרה כבר אושרה. יש להתחיל השכרה חדשה.';
+      });
+      return;
+    }
+
+    final quote = _quote;
+
+    if (quote == null) {
+      setState(() {
+        _errors['general'] = _stale
+            ? 'פרטי ההשכרה השתנו. יש לחשב מחדש.'
+            : 'יש לחשב עלות לפני אישור ההשכרה.';
+      });
+      return;
+    }
+
+    final currentResult = _logics.parseRequest(
+      _nameController.text,
+      _computersController.text,
+      _hoursController.text,
+      _isChargerChecked,
+      _isBagChecked,
+    );
+
+    if (currentResult.request == null) {
+      setState(() {
+        _errors = Map<String, String>.from(currentResult.errors);
+      });
+      return;
+    }
+
+    if (currentResult.request != quote.request) {
+      setState(() {
+        _quote = null;
+        _stale = true;
+        _errors['general'] = 'פרטי ההשכרה השתנו. יש לחשב מחדש.';
+      });
+      return;
+    }
+
     setState(() {
-      calculationError = 'יש לחשב עלות לפני אישור ההשכרה.';
+      _confirmed = true;
+      _errors.remove('general');
     });
-    return;
-  }
 
-  setState(() {
-    _confirmed = true;
-    calculationError = null;
-  });
+    _messengerKey.currentState?.showSnackBar(
+      const SnackBar(content: Text('ההשכרה אושרה')),
+    );
 
-  messengerKey.currentState?.showSnackBar(
-    const SnackBar(content: Text('ההשכרה אושרה')),
-  );
+    final percent = _logics.discountPercent(
+      quote.request.computers,
+      quote.request.hours,
+    );
+    final hours = int.parse(_hoursController.text.trim());
 
-  String money(int agorot) => (agorot / 100).toStringAsFixed(2);
-
-  final hours = int.parse(_hoursController.text.trim());
-  final percent = logics.discountPercent(rental.request.computers, hours) * 100 ~/
-      RentalLogic.kLaptopPerHour;
-
-  dev.log(
-    'confirmed: name=${_nameController.text.trim()}, '
-    'computers=${rental.request.computers}, hours=$hours, '
-    'charger=${rental.request.chargers}, bag=${rental.request.bags}, '
-    'before=${money(rental.beforeDiscount)}, '
-    'accessories=${money(rental.accessories)}, '
-    'discount=${money(rental.discount)} ($percent%), '
-    'total=${money(rental.total)}',
-    name: 'Rental',
-  );
-}
-
-Widget buildPriceCard(RentalRequest rental){
-  Widget priceRow(String label,int agorot){
-    final amount=(agorot/100).toStringAsFixed(2);
-    return ListTile(
-      title: Text(label),
-      trailing: Text('$amount ₪',textDirection: TextDirection.ltr,),
+    dev.log(
+      'confirmed: '
+      'name=${_nameController.text.trim()}, '
+      'computers=${quote.request.computers}, '
+      'hours=$hours, '
+      'charger=${quote.request.chargers}, bag=${quote.request.bags}, '
+      'before=${money(quote.beforeDiscount)}, '
+      'accessories=${money(quote.accessories)}, '
+      'discount=${money(quote.discount)} ($percent%), '
+      'total=${money(quote.total)}',
+      name: 'Rental',
     );
   }
 
-  return Card(
-    child: Column(
-      children: [
-        priceRow('השכרת מחשבים לפני הנחה',rental.beforeDiscount),
-        priceRow('ציוד נלווה', rental.accessories),
-        priceRow('סכום ההנחה', rental.discount),
-        const Divider(height:1),
-        priceRow('מחיר סופי לתשלום', rental.total)
-      ],
-    ),
-  );
-}
+  String money(int agorot) => (agorot / 100).toStringAsFixed(2);
+
+  Widget buildPriceCard(RentalQuote quote) {
+    Widget priceRow(String label, int agorot) {
+      final amount = (agorot / 100).toStringAsFixed(2);
+      return ListTile(
+        title: Text(label),
+        trailing: Text('$amount ₪', textDirection: TextDirection.ltr),
+      );
+    }
+
+    return Card(
+      child: Column(
+        children: [
+          priceRow('השכרת מחשבים לפני הנחה', quote.beforeDiscount),
+          priceRow('ציוד נלווה', quote.accessories),
+          priceRow('סכום ההנחה', quote.discount),
+          const Divider(height: 1),
+          priceRow('מחיר סופי לתשלום', quote.total),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      scaffoldMessengerKey: messengerKey,
+      scaffoldMessengerKey: _messengerKey,
       home: Directionality(
         textDirection: TextDirection.rtl,
         child: Scaffold(
@@ -164,7 +215,6 @@ Widget buildPriceCard(RentalRequest rental){
             backgroundColor: Colors.lightBlueAccent,
             title: const Text('השכרת מחשבים ניידים'),
             titleTextStyle: const TextStyle(color: Colors.black),
-            
           ),
           body: Padding(
             padding: const EdgeInsets.all(20),
@@ -173,31 +223,37 @@ Widget buildPriceCard(RentalRequest rental){
               children: [
                 TextField(
                   controller: _nameController,
-                  onChanged: (value){
+                  onChanged: (value) {
                     setState(() {
-                      clearCalc();
-                      _errors['name'] = logics.nameInputValidation(value);
+                      _clearCalculation();
+                      _updateErrorField(
+                        'name',
+                        _logics.nameInputValidation(value),
+                      );
                     });
                   },
                   decoration: InputDecoration(
                     labelText: 'שם מלא',
                     border: OutlineInputBorder(),
-                    errorText: _errors['name'] , 
+                    errorText: _errors['name'],
                   ),
-                  
                 ),
                 const SizedBox(height: 20),
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start, 
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded( // computers 
+                    Expanded(
+                      // computers
                       child: TextField(
                         controller: _computersController,
                         keyboardType: TextInputType.number,
-                        onChanged: (value){
+                        onChanged: (value) {
                           setState(() {
-                            clearCalc();
-                            _errors['computers'] = logics.computersInputValidation(value);
+                            _clearCalculation();
+                            _updateErrorField(
+                              'computers',
+                              _logics.computersInputValidation(value),
+                            );
                           });
                         },
                         decoration: InputDecoration(
@@ -208,14 +264,18 @@ Widget buildPriceCard(RentalRequest rental){
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Expanded( // hours
+                    Expanded(
+                      // hours
                       child: TextField(
                         controller: _hoursController,
                         keyboardType: TextInputType.number,
-                                                onChanged: (value){
+                        onChanged: (value) {
                           setState(() {
-                            clearCalc();
-                            _errors['hours'] = logics.hoursInputValidation(value);
+                            _clearCalculation();
+                            _updateErrorField(
+                              'hours',
+                              _logics.hoursInputValidation(value),
+                            );
                           });
                         },
                         decoration: InputDecoration(
@@ -236,7 +296,7 @@ Widget buildPriceCard(RentalRequest rental){
                   onChanged: (bool? value) {
                     setState(() {
                       _isChargerChecked = value!;
-                      clearCalc();
+                      _clearCalculation();
                     });
                   },
                 ),
@@ -248,12 +308,12 @@ Widget buildPriceCard(RentalRequest rental){
                   onChanged: (bool? value) {
                     setState(() {
                       _isBagChecked = value!;
-                      clearCalc();
+                      _clearCalculation();
                     });
                   },
                 ),
                 Text(
-                  'מגבלה אישית: עד ${RentalLogic.personalLimit()} שעות שימוש מצטברות (מחשבים × שעות)',
+                  'מגבלה אישית: עד $_limit שעות שימוש מצטברות (מחשבים × שעות)',
                 ),
                 const SizedBox(height: 20),
                 Row(
@@ -264,7 +324,7 @@ Widget buildPriceCard(RentalRequest rental){
                           backgroundColor: Colors.indigoAccent,
                           foregroundColor: Colors.white,
                         ),
-                        onPressed: calculate,
+                        onPressed: _calculate,
                         child: Text('חשב עלות'),
                       ),
                     ),
@@ -275,7 +335,7 @@ Widget buildPriceCard(RentalRequest rental){
                           backgroundColor: Colors.indigoAccent,
                           foregroundColor: Colors.white,
                         ),
-                        onPressed:confirmRental,
+                        onPressed: _confirmRental,
                         child: Text('אישור השכרה'),
                       ),
                     ),
@@ -286,14 +346,14 @@ Widget buildPriceCard(RentalRequest rental){
                           backgroundColor: Colors.indigoAccent,
                           foregroundColor: Colors.white,
                         ),
-                        onPressed:newRental,
+                        onPressed: _newRental,
                         child: Text('השכרה חדשה'),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 20),
-                if (_errors case final message?)
+                if ((_errors['general'] ?? _errors['limit']) case final message?)
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
@@ -305,28 +365,9 @@ Widget buildPriceCard(RentalRequest rental){
                       message,
                       style: const TextStyle(color: Colors.white),
                     ),
-
                   ),
-                /*Visibility(
-                  visible: showOrderCard,
-                  child: ListView.builder(
-                    shrinkWrap: true, // גובה לפי התוכן
-                    physics: const NeverScrollableScrollPhysics(), // הגלילה של המסך החיצוני
-                    itemCount: 4,
-                    itemBuilder: (_, index) {
-                      return Card(
-                        color: Colors.amberAccent,
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: if(currentRental case final rental?)
-                                    buildPricecard(rental),
-                        ),
-                      );
-                    },
-                  ),
-                ),*/
-                if (_quote case final rental?)
-                    buildPriceCard(rental.request),
+                
+                if (_quote case final quote?) buildPriceCard(quote),
               ],
             ),
           ),
