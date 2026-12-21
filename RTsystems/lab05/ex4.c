@@ -25,7 +25,7 @@ void PhilEntryPoint(int num)
 
         semTake(Forks[(num + 1) % NUM_OF_PHILS], WAIT_FOREVER);
 
-        gotTwoForks++;
+        
         semTake(semB, WAIT_FOREVER);
         globalCounter++;
         eating[num]++;
