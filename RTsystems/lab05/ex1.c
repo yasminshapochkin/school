@@ -1,4 +1,4 @@
-#include "philosopher.h"
+#include "ex1.h"
 #include "vxWorks.h"
 #include "taskLib.h"
 #include "semLib.h"
