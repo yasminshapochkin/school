@@ -24,7 +24,7 @@ void philEntryPoint(int num)
         globalCounter++;
         semGive(semB);
         taskDelay(EAT);
-
+        printf("Philosopher %d has eating %d times\n",num, gotTwoForks);
         semTake(semB, WAIT_FOREVER);
         semGive(Forks[num]);
         globalCounter--;
