@@ -72,7 +72,7 @@ void monitorTask(void)
     int i;
     for (i = 0; i < 20; i++)
     {
-        taskDelay(10);
+        taskDelay(4);
         displayPhilosophers();
         
     }

@@ -9,9 +9,9 @@
 
 #define STACK_SIZE 2000
 
-#define EAT 1 
+#define EAT 3 
 
-#define THINK 1 
+#define THINK 3 
 
 void philEntryPoint (int num);               // Procedure for each philosopher ( think, take forks, eat) 
 
