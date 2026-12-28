@@ -22,4 +22,5 @@ void displayPhilosophers(int num); // Monitoring task to display the current sys
 void tookLeft(int num);
 
 void tookRight(int num);
+void monitorTask(void);
 #endif

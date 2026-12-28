@@ -9,9 +9,9 @@
 
 #define STACK_SIZE 2000
 
-#define EAT 1 
+#define EAT 2 
 
-#define THINK 1 
+#define THINK 2 
 
 void philEntryPoint (int num);               // Procedure for each philosopher ( think, take forks, eat) 
 
@@ -22,4 +22,6 @@ void displayPhilosophers (int num);        // Monitoring task to display the cur
 void tookLeft(int num);
 
 void tookRight(int num);
+void monitorTask(void);
+
 #endif 

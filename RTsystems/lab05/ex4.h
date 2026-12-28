@@ -17,9 +17,8 @@ void philEntryPoint (int num);               // Procedure for each philosopher (
 
 void philInit (void);            // Create philosopher tasks and create semaphors 
 
-void displayPhilosophers (int num,int eating, int i);        // Monitoring task to display the current system state 
+void displayPhilosophers (void);        // Monitoring task to display the current system state 
 
-void tookLeft(int num);
+void monitorTask(void);
 
-void tookRight(int num);
 #endif 

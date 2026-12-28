@@ -16,8 +16,9 @@ void task3();
 void task4();
 void taskOne(void);
 void taskTwo(void);
-void philInit (void);             
+//void philInit (void);             
 void displayPhilosophers(int num , int eats, int phil);
+void monitorTask(void);
 
 #endif 
 

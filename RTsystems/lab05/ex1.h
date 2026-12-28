@@ -16,6 +16,6 @@
 void philEntryPoint (int num);               // Procedure for each philosopher ( think, take forks, eat) 
 
 void philInit (void);            // Create philosopher tasks and create semaphors 
-
+void monitorTask(void);
 void displayPhilosophers (int num);        // Monitoring task to display the current system state 
 #endif 

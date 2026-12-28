@@ -25,11 +25,9 @@ void philEntryPoint(int num)
 
         semTake(Forks[(num + 1) % NUM_OF_PHILS], WAIT_FOREVER);
 
-        
         semTake(semB, WAIT_FOREVER);
         globalCounter++;
         eating[num]++;
-        displayPhilosophers(globalCounter, eating[num], num);
         semGive(semB);
         taskDelay(EAT);
 
@@ -45,28 +43,37 @@ void philEntryPoint(int num)
 void philInit(void)
 {
     semB = semBCreate(SEM_Q_FIFO, SEM_FULL);
-    cntSem = semCCreate(SEM_Q_FIFO, NUM_OF_PHILS-1);
+    cntSem = semCCreate(SEM_Q_FIFO, NUM_OF_PHILS - 1);
     int i;
     for (i = 0; i < NUM_OF_PHILS; i++)
     {
         Forks[i] = semMCreate(SEM_Q_FIFO);
-        int task = taskSpawn("t", PRIO_PHILS, 0x100, STACK_SIZE,
-                             (FUNCPTR)philEntryPoint, i, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        int task = taskSpawn("t", PRIO_PHILS, 0x100, STACK_SIZE,(FUNCPTR)philEntryPoint, i, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
+    int taskM = taskSpawn("monitor", 119, 0x100, STACK_SIZE,(FUNCPTR)monitorTask, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }
 
-void displayPhilosophers(int num, int eating, int i)
+void displayPhilosophers(void)
 {
-    printf("now eating: %d\n", num);
-    printf("%d ate already %d times\n", i, eating);
+
+    semTake(semB, WAIT_FOREVER);
+
+    printf("now eating: %d\n", globalCounter);
+    int i;
+    for (i = 0; i < NUM_OF_PHILS; i++)
+    {
+        printf("Philosopher %d ate: %d times\n", i, eating[i]);
+    }
+    semGive(semB);
 }
 
-void tookLeft(int num)
+void monitorTask(void)
 {
-    printf("took left fork: %d\n", num);
-}
-
-void tookRight(int num)
-{
-    printf("took Right fork: %d\n", num);
+    int i;
+    for (i = 0; i < 20; i++)
+    {
+        taskDelay(10);
+        displayPhilosophers();
+        
+    }
 }

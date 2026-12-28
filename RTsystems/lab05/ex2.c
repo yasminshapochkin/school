@@ -46,10 +46,22 @@ void philInit(void)
     int i;
     for (i = 0; i < NUM_OF_PHILS; i++)
     {
-        Forks[i] = seMCreate(SEM_Q_FIFO);
-        int task = taskSpawn("t", PRIO_PHILS, 0x100, STACK_SIZE,
-                             (FUNCPTR)PhilEntryPoint, i, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        Forks[i] = semMCreate(SEM_Q_FIFO);
+        int task = taskSpawn("t", PRIO_PHILS, 0x100, STACK_SIZE,(FUNCPTR)philEntryPoint, i, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
+    taskSpawn("monitor", 119, 0x100, STACK_SIZE,(FUNCPTR)monitorTask, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+       
+}
+void monitorTask(void){
+	int i ;
+	for(i=0;i<20;i++){
+		 semTake(semB, WAIT_FOREVER);
+		 displayPhilosophers(globalCounter);
+		 semGive(semB);
+	     taskDelay(2);
+
+	}
+	
 }
 
 void displayPhilosophers(int num)
