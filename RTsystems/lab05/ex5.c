@@ -124,11 +124,11 @@ void mainFunc(void){
 	taskIdFour = taskSpawn("t4", 116, 0x100, STACK_SIZE, (FUNCPTR)task4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 	//lab 04 tasks
 	semB=semBCreate(SEM_Q_FIFO, SEM_FULL);
-	semC=semCCreate(SEM_Q_FIFO, 4);
+	semC=semCCreate(SEM_Q_FIFO, NUM_OF_PHILS-1);
 	int i;
 	for(i=0;i<NUM_OF_PHILS;i++){
-		Forks[i] = seMCreate(SEM_Q_FIFO);
-		int task= taskSpawn("t",PRIO_PHILS,0x100,STACK_SIZE,(FUNCPTR)PhilEntryPoint,i,0,0,0,0,0,0,0,0,0);
+		Forks[i] = semMCreate(SEM_Q_FIFO);
+		int task= taskSpawn("t",PRIO_PHILS,0x100,STACK_SIZE,(FUNCPTR)philEntryPoint,i,0,0,0,0,0,0,0,0,0);
 
 	}
 }

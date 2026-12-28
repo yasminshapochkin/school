@@ -49,9 +49,9 @@ void philInit(void)
     int i;
     for (i = 0; i < NUM_OF_PHILS; i++)
     {
-        Forks[i] = seMCreate(SEM_Q_FIFO);
+        Forks[i] = semMCreate(SEM_Q_FIFO);
         int task = taskSpawn("t", PRIO_PHILS, 0x100, STACK_SIZE,
-                             (FUNCPTR)PhilEntryPoint, i, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                             (FUNCPTR)philEntryPoint, i, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 }
 
