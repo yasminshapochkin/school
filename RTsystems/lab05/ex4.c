@@ -5,12 +5,12 @@
 #include "stdio.h"
 
 int globalCounter = 0;
-int eating[5] = {0, 0, 0, 0, 0};
+int eating[NUM_OF_PHILS] = {0};
 SEM_ID semB;
 SEM_ID Forks[NUM_OF_PHILS];
 SEM_ID cntSem;
 
-void PhilEntryPoint(int num)
+void philEntryPoint(int num)
 {
     int t;
     int gotTwoForks = 0;
@@ -42,14 +42,14 @@ void PhilEntryPoint(int num)
     }
 }
 
-void PhilInit(void)
+void philInit(void)
 {
     semB = semBCreate(SEM_Q_FIFO, SEM_FULL);
-    cntSem = semCCreate(SEM_Q_FIFO, 4);
+    cntSem = semCCreate(SEM_Q_FIFO, NUM_OF_PHILS-1);
     int i;
     for (i = 0; i < NUM_OF_PHILS; i++)
     {
-        Forks[i] = semBCreate(SEM_Q_FIFO, SEM_FULL);
+        Forks[i] = seMCreate(SEM_Q_FIFO);
         int task = taskSpawn("t", PRIO_PHILS, 0x100, STACK_SIZE,
                              (FUNCPTR)PhilEntryPoint, i, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }

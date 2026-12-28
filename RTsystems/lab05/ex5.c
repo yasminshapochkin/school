@@ -12,7 +12,7 @@ int VAR = 0;
 
 /*globals lab 05*/
 int globalCounter = 0; // eatingCurrently
-int eating[5] = {0,0,0,0,0};
+int eating[NUM_OF_PHILS] = {0};
 SEM_ID semB;
 SEM_ID semC;
 SEM_ID Forks[NUM_OF_PHILS];
@@ -67,7 +67,7 @@ void printLab02(int i , int tick){
 
 
 
-void PhilEntryPoint(int num){
+void philEntryPoint(int num){
 	int t;
 	//int gotTwoForks=0;
 	
@@ -127,7 +127,7 @@ void mainFunc(void){
 	semC=semCCreate(SEM_Q_FIFO, 4);
 	int i;
 	for(i=0;i<NUM_OF_PHILS;i++){
-		Forks[i]=semBCreate(SEM_Q_FIFO, SEM_FULL);
+		Forks[i] = seMCreate(SEM_Q_FIFO);
 		int task= taskSpawn("t",PRIO_PHILS,0x100,STACK_SIZE,(FUNCPTR)PhilEntryPoint,i,0,0,0,0,0,0,0,0,0);
 
 	}

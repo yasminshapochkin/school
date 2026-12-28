@@ -13,7 +13,7 @@
 
 #define THINK 1
 
-void PhilEntryPoint(int num); // Procedure for each philosopher ( think, take forks, eat)
+void philEntryPoint(int num); // Procedure for each philosopher ( think, take forks, eat)
 
 void philInit(void); // Create philosopher tasks and create semaphors
 
