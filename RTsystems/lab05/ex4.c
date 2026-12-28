@@ -21,7 +21,7 @@ void philEntryPoint(int num)
         semTake(cntSem, WAIT_FOREVER);
         semTake(Forks[num], WAIT_FOREVER);
 
-        taskDelay(20);
+        taskDelay(5);
 
         semTake(Forks[(num + 1) % NUM_OF_PHILS], WAIT_FOREVER);
 
@@ -70,7 +70,7 @@ void displayPhilosophers(void)
 void monitorTask(void)
 {
     int i;
-    for (i = 0; i < 20; i++)
+    for (i = 0; i < 40; i++)
     {
         taskDelay(4);
         displayPhilosophers();
