@@ -1,8 +1,11 @@
-import 'package:material_ui/material_ui.dart';
-
+import 'dart:async';
 import 'dart:developer' as dev;
 
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'rental_logic.dart';
+import 'rental_quiz.dart';
 
 void main() {
   runApp(const RentalPage());
@@ -36,13 +39,48 @@ class _RentalPageState extends State<RentalPage> {
 
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
+  // hw 2
+  // how long the feedback stays before the next question
+  static const _feedbackTime = Duration(milliseconds: 3500);
+
+  List<Question> _questions = [];
+  int _currentQuestion = 0;
+  int _correctAnswers = 0;
+
+  bool _quizStarted = false;
+  bool _quizFinished = false;
+  bool _answerLocked = false;
+  String _rentalSummary = '';
+
+  Timer? _nextQuestionTimer;
+  final _scrollController = ScrollController();
+
   // functions
   @override
   void dispose() {
+    _nextQuestionTimer?.cancel();
+    _scrollController.dispose();
     _nameController.dispose();
     _computersController.dispose();
     _hoursController.dispose();
     super.dispose();
+  }
+
+  void _showToast(String message) {
+    // remove the previous toast so messages don't wait in a queue
+    Fluttertoast.cancel();
+    Fluttertoast.showToast(
+      msg: message,
+      toastLength: Toast.LENGTH_LONG,
+      timeInSecForIosWeb: 3,
+    );
+  }
+
+  // the fields show all the errors, the toast shows the first one
+  void _showErrorToast() {
+    if (_errors.isNotEmpty) {
+      _showToast(_errors.values.first);
+    }
   }
 
   void _calculate() {
@@ -50,6 +88,7 @@ class _RentalPageState extends State<RentalPage> {
       setState(() {
         _errors['general'] = 'ההשכרה כבר אושרה. יש להתחיל השכרה חדשה.';
       });
+      _showErrorToast();
       return;
     }
 
@@ -68,6 +107,7 @@ class _RentalPageState extends State<RentalPage> {
         _quote = null;
         _stale = false;
       });
+      _showErrorToast();
 
       return;
     }
@@ -99,6 +139,10 @@ class _RentalPageState extends State<RentalPage> {
   }
 
   void _newRental() {
+    // without this, an old quiz could move the new one forward
+    _nextQuestionTimer?.cancel();
+    Fluttertoast.cancel();
+
     setState(() {
       _nameController.clear();
       _computersController.clear();
@@ -111,6 +155,14 @@ class _RentalPageState extends State<RentalPage> {
       _confirmed = false;
       _stale = false;
       _errors = {};
+
+      _questions = [];
+      _currentQuestion = 0;
+      _correctAnswers = 0;
+      _answerLocked = false;
+      _quizStarted = false;
+      _quizFinished = false;
+      _rentalSummary = '';
     });
     _messengerKey.currentState?.clearSnackBars();
   }
@@ -120,10 +172,12 @@ class _RentalPageState extends State<RentalPage> {
       setState(() {
         _errors['general'] = 'ההשכרה כבר אושרה. יש להתחיל השכרה חדשה.';
       });
+      _showErrorToast();
       return;
     }
 
     if (_errors.containsKey('limit')) {
+      _showErrorToast();
       return;
     }
 
@@ -135,6 +189,7 @@ class _RentalPageState extends State<RentalPage> {
             ? 'פרטי ההשכרה השתנו. יש לחשב מחדש.'
             : 'יש לחשב עלות לפני אישור ההשכרה.';
       });
+      _showToast(_errors['general']!);
       return;
     }
 
@@ -150,6 +205,7 @@ class _RentalPageState extends State<RentalPage> {
       setState(() {
         _errors = Map<String, String>.from(currentResult.errors);
       });
+      _showErrorToast();
       return;
     }
 
@@ -159,34 +215,78 @@ class _RentalPageState extends State<RentalPage> {
         _stale = true;
         _errors['general'] = 'פרטי ההשכרה השתנו. יש לחשב מחדש.';
       });
+      _showToast(_errors['general']!);
       return;
     }
+
+    final questions = buildQuizQuestions(quote);
+    final summary = buildRentalSummary(quote);
 
     setState(() {
       _confirmed = true;
       _errors.remove('general');
+
+      _questions = questions;
+      _currentQuestion = 0;
+      _correctAnswers = 0;
+      _answerLocked = false;
+      _quizStarted = true;
+      _quizFinished = false;
+      _rentalSummary = summary;
     });
 
     _messengerKey.currentState?.showSnackBar(
       const SnackBar(content: Text('ההשכרה אושרה')),
     );
 
-    final percent = _logic.discountPercent(
-      quote.request.computers,
-      quote.request.hours,
-    );
-    dev.log(
-      'confirmed: '
-      'name=${quote.request.name}, '
-      'computers=${quote.request.computers}, '
-      'hours=${quote.request.hours}, '
-      'charger=${quote.request.chargers}, bag=${quote.request.bags}, '
-      'before=${_logic.money(quote.beforeDiscount)}, '
-      'accessories=${_logic.money(quote.accessories)}, '
-      'discount=${_logic.money(quote.discount)} ($percent%), '
-      'total=${_logic.money(quote.total)}',
-      name: 'Rental',
-    );
+    dev.log(summary, name: 'Rental');
+    _scrollToQuiz();
+  }
+
+  // the quiz is at the bottom of the page, so bring it into view
+  void _scrollToQuiz() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) return;
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  void _answerQuestion(int index) {
+    if (_answerLocked) return;
+
+    final question = _questions[_currentQuestion];
+    final isCorrect = index == question.correctIndex;
+
+    setState(() {
+      _answerLocked = true;
+      if (isCorrect) _correctAnswers++;
+    });
+
+    var message = isCorrect
+        ? 'תשובה נכונה!'
+        : 'טעות. התשובה הנכונה: ${question.answers[question.correctIndex]}';
+    if (question.explanation.isNotEmpty) {
+      message += '\n${question.explanation}';
+    }
+
+    _messengerKey.currentState?.hideCurrentSnackBar();
+    _showToast(message);
+    _nextQuestionTimer = Timer(_feedbackTime, _nextQuestion);
+  }
+
+  void _nextQuestion() {
+    setState(() {
+      if (_currentQuestion == _questions.length - 1) {
+        _quizFinished = true;
+      } else {
+        _currentQuestion++;
+        _answerLocked = false;
+      }
+    });
   }
 
   Widget _buildPriceCard(RentalQuote quote) {
@@ -211,6 +311,46 @@ class _RentalPageState extends State<RentalPage> {
     );
   }
 
+  Widget _buildQuizCard() {
+    final question = _questions[_currentQuestion];
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('שאלה ${_currentQuestion + 1} מתוך ${_questions.length}'),
+            const SizedBox(height: 8),
+            Text(question.text),
+            const SizedBox(height: 12),
+            for (final (index, answer) in question.answers.indexed)
+              FilledButton(
+                onPressed: _answerLocked ? null : () => _answerQuestion(index),
+                child: Text(answer),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResultCard() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('תשובות נכונות: $_correctAnswers מתוך ${_questions.length}'),
+            const SizedBox(height: 8),
+            Text(_rentalSummary),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -224,6 +364,7 @@ class _RentalPageState extends State<RentalPage> {
             titleTextStyle: const TextStyle(color: Colors.black),
           ),
           body: ListView(
+            controller: _scrollController,
             padding: const EdgeInsets.all(20),
             children: [
               TextField(
@@ -392,6 +533,8 @@ class _RentalPageState extends State<RentalPage> {
                 ),
 
               if (_quote case final quote?) _buildPriceCard(quote),
+              if (_quizStarted && !_quizFinished) _buildQuizCard(),
+              if (_quizFinished) _buildResultCard(),
             ],
           ),
         ),
